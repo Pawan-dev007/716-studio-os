@@ -1,0 +1,12 @@
+/* header */
+.hd{position:fixed;z-index:60;inset:0 0 auto 0;height:4.625rem;padding:0 var(--m);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;pointer-events:none}
+.hd > *{pointer-events:auto}
+.hd-nav{display:flex;gap:.5rem;justify-self:start}
+.hd-logo{white-space:nowrap;justify-self:center;display:inline-flex;align-items:center;height:2.375rem;padding:0 .875rem;border-radius:62.4375rem;font:800 1.875rem/1 var(--font-display);font-stretch:75%;letter-spacing:0;text-transform:uppercase;color:var(--c-tomato);text-decoration:none;transition:background-color 300ms ease}
+.hd.is-scrolled .hd-logo{background:var(--c-paper)}
+.hd-end{justify-self:end;display:flex;align-items:center;gap:1.375rem}
+.hd-hours{transition:opacity 240ms ease,visibility 240ms}
+.hd.is-scrolled .hd-hours{opacity:0;visibility:hidden}
+@media (max-width:767px){.hd{height:3.875rem}.hd-hours,.hd-nav .chip:nth-child(n+2){display:none}.hd-logo{font-size:1.625rem;padding:0 .75rem;height:2.125rem}}
+/* small phones: the two-word name stacks inside its pill, so it stays centred between the two buttons */
+@media (max-width:479px){.hd-logo{width:min-content;white-space:normal;text-align:center;font-size:1.125rem;line-height:.84;padding:0 .625rem}}

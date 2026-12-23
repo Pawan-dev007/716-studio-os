@@ -1,0 +1,7 @@
+/* TRANSITION: ribbon (hero → about) */
+/* the band's highest point sits just under the hero's bottom edge, so the first screen shows the pizza only and the ribbon arrives with the scroll */
+[data-transition="ribbon"]{position:relative;z-index:4;margin-top:-6.4vw;overflow:clip;pointer-events:none}
+.ribbon-under{fill:var(--c-cream)}
+.ribbon-svg{display:block;width:max(100%,61.25rem);max-width:none;height:auto;margin-left:50%;transform:translateX(-50%)}
+.ribbon-band{fill:none;stroke:var(--c-tomato);stroke-width:118}
+.ribbon-text{font-family:var(--font-display);font-weight:400;font-size:4.125rem;fill:var(--c-cream)}

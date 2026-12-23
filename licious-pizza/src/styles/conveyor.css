@@ -1,8 +1,0 @@
-/* TRANSITION: conveyor (about → menu) */
-[data-transition="conveyor"]{overflow:clip;padding:0 0 var(--sec);background:var(--c-cream)}
-.conv-track{display:flex;gap:.875rem;width:max-content;padding:0 var(--m);will-change:transform}
-.conv-tile{position:relative;flex:none;width:clamp(15rem,30vw,27.5rem);aspect-ratio:1;border-radius:var(--radius);overflow:hidden;display:grid;place-items:center;background:var(--tile,var(--c-yellow));color:var(--tile-ink,var(--c-ink))}
-.conv-tile img{width:82%;height:82%;object-fit:contain}
-.conv-tile--art img{width:74%}
-.conv-big{font:800 clamp(4.5rem,10.500vw,9.375rem)/.8 var(--font-display);font-stretch:75%;text-transform:uppercase;text-align:center}
-.conv-note{position:absolute;left:1.125rem;bottom:1rem;right:1.125rem;display:flex;justify-content:space-between;gap:.75rem}

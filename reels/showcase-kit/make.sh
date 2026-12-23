@@ -6,4 +6,4 @@ rm -f "$W/list.txt"; for i in $(seq 0 $((P-1))); do node "$K/compose.js" "$W/f" 
 python3 sound.py "$W/s.wav"
 L=$(ffmpeg -hide_banner -nostats -i "$W/s.wav" -af ebur128=framelog=quiet -f null - 2>&1 | awk '/ I:/{print -14-$2}')   # to -14 LUFS
 ffmpeg -v error -y -f concat -safe 0 -i "$W/list.txt" -i "$W/s.wav" -c:v libx264 -preset slow -crf 18 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -af "volume=${L}dB" -c:a aac -b:a 256k -movflags +faststart showcase.mp4
-ffmpeg -v error -y -ss 2.9 -i showcase.mp4 -frames:v 1 -q:v 2 cover.jpg
+ffmpeg -v error -y -ss $(node -p 'require(process.cwd()+"/journey.js").COVER||2.9') -i showcase.mp4 -frames:v 1 -vf scale=in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc,format=yuvj444p -q:v 2 cover.jpg   # JPEG viewers expect bt601

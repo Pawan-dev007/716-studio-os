@@ -92,7 +92,7 @@ put('fx', 1.0, whoosh(.95), .45); [put('fx', 1.15 + k * .1, knock(420 + 90 * k),
 for a, d, g in ((3.8, 3.0, .2), (8.9, 2.0, .15), (19.2, 1.5, .14), (24.9, 2.2, .18), (30.8, 1.5, .16), (37.0, 1.5, .18), (41.0, 1.4, .18)): put('fx', a, whoosh(d, up=.5), g, -.2)
 for t, m in ((28, 81), (29.5, 84), (32.8, 76), (33.5, 79), (34.3, 76), (35.4, 81)): put('fx', t, pop(m), .42)
 for t0, n, c in ((32.98, 3, 9), (33.68, 8, 16), (34.48, 15, 20), (35.58, 24, 20)): [put('fx', t0 + k / c, key(), .45, .1) for k in range(n)]
-TAGS = []   # filled from the picture: when each tag lands
+TAGS = [38.27, 38.53, 38.67, 38.87, 39.07]   # read off the captured frames: when the tags land
 for k, t in enumerate(TAGS): put('fx', t, knock(300 + 60 * (k % 4)), .4, (k % 3 - 1) * .4)
 # mix: the kick ducks the rest a little, a short room, then level
 duck = np.ones(N)

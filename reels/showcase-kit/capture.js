@@ -56,7 +56,6 @@ const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
     const y = al ? t + e.offsetHeight - innerHeight : t; return Math.max(0, Math.min(y + n * innerHeight, document.documentElement.scrollHeight - innerHeight)); }, [sel, al, n]);
   const spot = ([sel, fx, fy]) => p.evaluate(([sel, fx, fy]) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy, r.width, r.height]; }, [sel, fx, fy]);
   for (let i = 0; i < -J.START * FPS; i++) await p.evaluate((d) => window.__step(d), 1000 / FPS);   // a page clock that starts early
-  const lands = {}, fell = {};
   let y = 0, seg = null, cur = [D.viewport.width * .82, D.viewport.height * .8], typing = null, mv = null; const track = [], log = [];
   const acts = J.pointer.filter((x) => !x.only || x.only === dev).map((x) => ({ ...x }));
   for (let f = 0; f < N; f++) {
@@ -83,14 +82,11 @@ const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
     if (typing && t >= typing.t) { await p.keyboard.insertText(typing.s[typing.i++]); typing.t += 1 / typing.cps; if (typing.i >= typing.s.length) typing = null; }
     const near = Math.max(+a, Math.ceil(f / every) * every) - f;            // frames until the next one that is shot
     await p.evaluate(([dt, y, skip]) => { window.__skip3d = skip; return window.__step(dt, y); }, [1000 / FPS, sy, near > 2]);
-    /* when things that fall on this page land: their downward speed suddenly drops */
-    if (J.WATCH && t >= J.WATCH.from && t < J.WATCH.to) (await p.evaluate((s) => [...document.querySelectorAll(s)].map((e) => { const r = e.getBoundingClientRect(); return [e.innerText.trim(), r.top + r.height / 2 + scrollY]; }), J.WATCH.sel)).forEach(([n, yy]) => { const q = fell[n] || (fell[n] = { y: yy, v: 0 }), v = yy - q.y; if (!lands[n] && q.v > 4 && v < q.v * .4) lands[n] = +t.toFixed(2); q.v = v; q.y = yy; });
     track.push([+cur[0].toFixed(2), +cur[1].toFixed(2)]);
     if (f >= a && f % every === 0) await shot(f);
   }
   async function shot(f) { await p.screenshot({ path: `${out}/${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94, caret: 'initial' }); }
   if (+b >= N) fs.writeFileSync(`${out}/track.json`, JSON.stringify(track));
-  if (+b >= N && J.WATCH) console.log(dev, 'lands', JSON.stringify(Object.values(lands).sort((a, b) => a - b)), 'end', await p.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]));
   if (+b >= N) console.log(dev, log.map((l) => l.join(' ')).join('\n'));
   await br.close();
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -44,8 +44,8 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;color:var(--in
 <div class="abs title"><span class="dot"></span>Desktop + Mobile<small>BUILD</small></div>
 <div class="abs refl" style="left:50px;top:877px;width:980px;height:62px"><img id="dr" style="top:0"></div>
 <div class="abs refl" style="left:354px;top:1762px;width:372px;height:56px;border-radius:46px 46px 0 0"><img id="mr" style="top:0"></div>
-<div class="abs scr desk sh"><img class="v" id="dv"><div id="dfx"></div><div class="card" id="dc"><div class="lg" style="width:430px;display:grid;justify-items:center;gap:26px"></div></div></div>
-<div class="abs scr phone sh"><img class="v" id="mv"><div id="mfx"></div><div class="card" id="mc"><div class="lg" style="width:250px;display:grid;justify-items:center;gap:22px"></div></div></div>
+<div class="abs scr desk sh"><img class="v" id="dv"><div id="dfx"></div><div class="card" id="dc"><div class="lg" style="width:500px;display:grid;justify-items:center;gap:26px"></div></div></div>
+<div class="abs scr phone sh"><img class="v" id="mv"><div id="mfx"></div><div class="card" id="mc"><div class="lg" style="width:340px;display:grid;justify-items:center;gap:22px"></div></div></div>
 <div class="abs pill" style="left:50px;top:962px;gap:12px;height:48px;font-size:21px"><span class="dot" style="width:12px;height:12px"></span>Syracuse, NY</div>
 <div class="abs cap" id="L" style="left:52px;top:1210px"><p></p><h2></h2><p></p><i></i></div>
 <div class="abs cap r" id="R" style="right:50px;top:1210px"><p>Scroll-driven</p><h2>Motion</h2><p>live physics, too</p><i></i></div>
@@ -54,9 +54,9 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;color:var(--in
 <div class="abs foot"><span>© 2026 RR Handyman Service</span><span class="pill" style="height:48px;font-size:21px"><b style="font-weight:700">Repairs</b>&nbsp;&nbsp;|&nbsp;&nbsp;installs</span></div>
 <script>
 const $=(s)=>document.querySelector(s),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),io=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,out=t=>1-(1-t)**3;
-document.querySelectorAll('.lg').forEach((e,i)=>{e.innerHTML=`<img src="assets/logo.jpg" style="width:${i?330:470}px;-webkit-mask:radial-gradient(closest-side,#000 72%,transparent 100%)">`});
+document.querySelectorAll('.lg').forEach((e,i)=>{e.innerHTML=`<img src="assets/logo.jpg" style="width:${i?340:500}px;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in">`});
 $('#bub').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#122023" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.300a1 1 0 0 0 0 1.400l1.600 1.600a1 1 0 0 0 1.400 0l3.770-3.770a6 6 0 0 1-7.940 7.940l-6.910 6.910a2.120 2.120 0 0 1-3-3l6.910-6.910a6 6 0 0 1 7.940-7.940z" fill="#E1FCAD"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="#122023" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5.500 9.500V20h13V9.500" fill="#E1FCAD"/><path d="M10 20v-6h4v6"/></svg>`;
-const CH=[[0,'First look','Hero','photos in a 3D tunnel'],[6.8,'On scroll','About','lines slide into place'],[10.4,'Six cards','Services','fold as you scroll'],[20.0,'Sideways','Gallery','slides as you scroll'],[26.4,'Tap a question','Answers','open one at a time'],[31.8,'Name + job','Request','right on the page'],[37.8,'Drop zone','Tags','fall and bounce'],[41.6,'Last stop','Footer','call or browse']];
+const CH=[[0,'First look','Hero','photos in a 3D tunnel'],[6.8,'On scroll','About','lines slide into place'],[10.4,'Six cards','Services','fold as you scroll'],[20.0,'Sideways','Gallery','slides as you scroll'],[26.4,'Tap a question','Answers','open one at a time'],[31.8,'Name + job','Request','right on the page'],[37.8,'Drop zone','Tags','fall and bounce'],[41.6,'Last stop','Footer','call or browse'],[43.45,'First look','Hero','photos in a 3D tunnel']];
 const SVG='<svg class="cur" viewBox="0 0 32 38"><path d="M3 2v27l7-6 4.6 11 5.6-2.4L15.600 21H25z" fill="#23120B" stroke="#fff" stroke-width="2.600" stroke-linejoin="round"/></svg>';
 $('#dfx').innerHTML='<div class="ring"></div>'+SVG;$('#mfx').innerHTML='<div class="ring"></div><div class="touch"></div>';
 /* cfg: {track:{desktop,mobile}, taps:[t], size:{desktop:[w,h],mobile:[w,h]}, wipe, dur, fps, dir} */
@@ -65,7 +65,7 @@ const wipe=(el,t)=>{const[a,b]=C.wipe,w=el.offsetWidth,h=el.offsetHeight,R=Math.
   const p=io(cl((t-a)/(b-a))),q=io(cl((t-(C.dur-.75))/.6)),on=p<1||q>0;el.style.display=on?'':'none';if(!on)return;
   if(q>0){el.style.clipPath=`circle(${R*q}px at 50% 50%)`;el.style.webkitMask='';}
   else{el.style.clipPath='';}
-  el.style.opacity=q>0?1:1-p;   /* fades into the page's own curtain, which then lifts */
+  const u=cl((t-a)/(b-a));el.style.opacity=q>0?1:1-io(cl(u*2-1));el.firstElementChild.style.opacity=q>0?1:1-cl(u*2);   /* logo goes first, then the card fades into the page's own curtain, which lifts */
   const g=el.firstElementChild,s=q>0?.86+.14*out(q):1+.02*Math.sin(t*3);g.style.transform=`scale(${s})`;};
 window.frame=async f=>{const t=f/C.fps,n=String(f).padStart(5,'0')+'.jpg';
   for(const[k,v,r]of[['desktop','#dv','#dr'],['mobile','#mv','#mr']]){const u=`${C.dir}/${k}/${n}`;$(v).src=u;$(r).src=u;}
@@ -84,9 +84,10 @@ window.frame=async f=>{const t=f/C.fps,n=String(f).padStart(5,'0')+'.jpg';
   if(nx&&t>nx[0]-.18)e=-(t-nx[0]+.18)/.18;else if(i)e=out(cl((t-c[0])/.4));
   const L=$('#L'),[a,h,b,bar]=L.children;a.textContent=c[1];h.textContent=c[2];b.textContent=c[3];
   [a,h,b].forEach((x,k)=>{const z=e<0?1+e:out(cl(e*1.300-k*.12));x.style.opacity=z;x.style.transform=`translateY(${e<0?e*14:(1-z)*20}px)`});bar.style.width=(e<0?46:20+26*e)+'px';
-  /* sticker: types yes, holds, and starts again every eight seconds */
-  const s=(t+5)%8,typed=s<.6?0:Math.min(10,Math.floor((s-.6)/.09)+1),del=s>7.300?Math.max(0,10-Math.floor((s-7.3)/.05)-1):10;$('#yes').textContent='punch list'.slice(0,Math.min(typed,del));$('#car').style.opacity=(t*1.6)%1<.55?1:0;
-  $('#bub').style.transform=`translateY(${Math.sin(t*1.9)*4}px) rotate(${Math.sin(t*1.3)*2}deg)`;$('#note').style.transform=`rotate(${-4+Math.sin(t*1.1)*.7}deg)`;
+  /* sticker: types, holds, starts again six times per loop; every wobble is a whole number of turns so the loop has no jump */
+  const TU=Math.PI*2*t/C.dur;
+  const s=(t+5)%(C.dur/6),typed=s<.6?0:Math.min(10,Math.floor((s-.6)/.09)+1),del=s>6.700?Math.max(0,10-Math.floor((s-6.7)/.05)-1):10;$('#yes').textContent='punch list'.slice(0,Math.min(typed,del));$('#car').style.opacity=(t*70/C.dur)%1<.55?1:0;
+  $('#bub').style.transform=`translateY(${Math.sin(TU*13)*4}px) rotate(${Math.sin(TU*9)*2}deg)`;$('#note').style.transform=`rotate(${-4+Math.sin(TU*8)*.7}deg)`;
   document.querySelectorAll('.dot').forEach(d=>d.style.setProperty('--p',.16+.16*Math.sin(t*Math.PI*2)));
 };
 </script>

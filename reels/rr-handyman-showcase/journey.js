@@ -8,7 +8,6 @@ exports.PREP = () => document.querySelectorAll('#faq button').forEach((b, i) => 
 exports.FPS = 60;
 exports.DUR = 44;
 exports.START = -0.2;            // the page has its own loading curtain: it lifts just after the logo fades
-exports.WATCH = { from: 37, to: 41, sel: '#bouncing-objects li' };
 exports.WIPE = [0.7, 1.0];
 const scroll = (x) => [
   [3.4, 7.0, ['#about', 0, x.about], 'late'],

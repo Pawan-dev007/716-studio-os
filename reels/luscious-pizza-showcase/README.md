@@ -3,7 +3,7 @@
 44 s, 1080x1920, 60 fps, with sound: `showcase.mp4`. The layout follows the reference reel (one fixed board, desktop on
 top, phone below, both playing the same visit in step), in the shop's own colours, lettering and art.
 
-The screens are the real page (`docs/`), not a mock-up. `capture.js` runs it on a hand-cranked clock and shoots every
+The screens are the real page (`docs/`), not a mock-up. `../showcase-kit/capture.js` runs it on a hand-cranked clock and shoots every
 frame, so all of its own scroll motion, hovers, filters, box and order form are live.
 
 | Time | What both screens do |
@@ -25,6 +25,6 @@ frame, so all of its own scroll motion, hovers, filters, box and order form are 
 
 ```
 git worktree add /tmp/site origin/claude/vigilant-franklin-6h85wu && (cd /tmp/site && python3 -m http.server 8123 &)
-./make.sh /tmp/showcase-work
+../showcase-kit/make.sh /tmp/showcase-work
 ```
 Needs Node with Playwright, Python with numpy, and ffmpeg.

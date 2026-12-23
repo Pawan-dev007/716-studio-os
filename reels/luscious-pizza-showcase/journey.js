@@ -1,6 +1,8 @@
 /* The one journey both screens play, second by second (video time). 120 BPM: a bar is 2 s.
    Scroll keys: [from, to, target, ease]. A target is [selector, align]: align 0 puts the element's top at the top of
    the screen, 1 puts its bottom at the bottom, and a third number nudges it by that share of the screen height. */
+exports.URL = 'http://localhost:8123/docs/';
+exports.READY = '.hero-title';
 exports.FPS = 60;
 exports.DUR = 44;
 exports.START = 0.95;            // the page's own clock starts here, behind the logo card

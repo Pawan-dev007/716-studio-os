@@ -1,11 +1,12 @@
-/* node capture.js <desktop|mobile> <outDir> [fromFrame] [toFrame] [every] [siteUrl]
+/* Run from a reel's folder (it reads journey.js there): node ../showcase-kit/capture.js <desktop|mobile> <outDir> [fromFrame] [toFrame] [every] [siteUrl]
    Plays the real page on a hand-cranked clock (rAF, timers, dates, CSS animations) and shoots every frame. */
-const { chromium } = require('playwright'); const fs = require('fs'); const J = require('./journey.js');
-const [, , dev, out, a = 0, b = J.FPS * J.DUR, every = 1, url = 'http://localhost:8123/docs/'] = process.argv;
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'); const J = require(path.resolve('journey.js'));
+const [, , dev, out, a = 0, b = J.FPS * J.DUR, every = 1, url = process.env.SITE || J.URL] = process.argv;
 const D = J.device[dev], FPS = J.FPS, N = J.FPS * J.DUR; fs.mkdirSync(out, { recursive: true });
 
 function clock() {
   const real = { raf: requestAnimationFrame.bind(window) };
+  let seed = 716; Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };   // the same dice for every worker
   const T0 = 1767225600000; let now = 0, id = 1; const timers = new Map(); let rafs = new Map();
   performance.now = () => now;
   const RD = Date; window.Date = class extends RD { constructor(...x) { if (x.length) super(...x); else super(T0 + now); } static now() { return T0 + now; } };
@@ -14,9 +15,12 @@ function clock() {
   window.clearTimeout = window.clearInterval = (i) => { timers.delete(i); };
   window.requestAnimationFrame = (f) => { rafs.set(id, f); return id++; };
   window.cancelAnimationFrame = (i) => { rafs.delete(i); };
+  /* 3D is slow to draw without a graphics card: leave it out for frames nobody will shoot */
+  for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const g = C.prototype[k]; if (g) C.prototype[k] = function (...x) { if (!window.__skip3d) return g.apply(this, x); }; }
   const seen = new WeakSet();
   const css = (dt) => document.getAnimations().forEach((an) => {
-    if (!seen.has(an)) { seen.add(an); an.pause(); if (an instanceof CSSTransition) an.currentTime = 0; }
+    if (!(an.timeline instanceof DocumentTimeline) || !an.effect) return;   // scroll-linked ones follow the page by themselves
+    if (!seen.has(an)) { seen.add(an); an.pause(); an.currentTime = 0; }   // scripts may stamp a start time from our clock, the browser counts in its own
     const end = an.effect.getComputedTiming().endTime, t = (an.currentTime || 0) + dt;
     if (t >= end) an.finish(); else an.currentTime = t;
   });
@@ -30,19 +34,29 @@ function clock() {
     await new Promise((r) => real.raf(r)); css(0);      // catch transitions this frame started, at their first frame
   };
 }
-const ease = { inout: (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
+  inout: (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
   soft: (t) => { const k = .16, m = 1 / (1 - k); return t < k ? m * t * t / (2 * k) : t > 1 - k ? 1 - m * (1 - t) ** 2 / (2 * k) : m * (t - k / 2); } };
 
 (async () => {
   const br = await chromium.launch({ args: ['--force-color-profile=srgb', '--disable-frame-rate-limit', '--disable-gpu-vsync'] });
   const ctx = await br.newContext({ viewport: D.viewport, deviceScaleFactor: D.scale, isMobile: D.mobile, hasTouch: D.mobile });
   const p = await ctx.newPage(); p.on('pageerror', (e) => console.log('pageerror', e.message));
-  await p.addInitScript(clock); await p.goto(url); await p.waitForSelector('.hero-title');
+  await p.route('**/*', (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()));   // look, never send
+  await p.addInitScript(clock); await p.goto(url); 
+  /* some apps only draw after a few ticks: give them tiny ticks until the page and its photos are there */
+  const pump = async (n, dt = 0) => { for (let i = 0; i < n; i++) { await p.evaluate((d) => window.__step(d), dt); await p.waitForTimeout(20); } };
+  for (let i = 0; i < 200 && !(await p.$(J.READY)); i++) await pump(1, 8);
+  if (!(await p.$(J.READY))) throw Error('page never showed ' + J.READY);
   await p.evaluate(async () => { const im = [...document.images]; im.forEach((i) => { i.loading = 'eager'; i.decoding = 'sync'; }); await document.fonts.ready; await Promise.all(im.map((i) => i.decode().catch(() => {}))); });
+  await pump(20);
+  if (J.PREP) await p.evaluate(J.PREP);
   const top = (sel, al, n = 0) => p.evaluate(([sel, al, n]) => { const e = document.querySelector(sel); if (!e) throw Error('no ' + sel);
     let t = 0, o = e; while (o) { t += o.offsetTop; o = o.offsetParent; }        // layout position: ignores transforms and sticky
     const y = al ? t + e.offsetHeight - innerHeight : t; return Math.max(0, Math.min(y + n * innerHeight, document.documentElement.scrollHeight - innerHeight)); }, [sel, al, n]);
   const spot = ([sel, fx, fy]) => p.evaluate(([sel, fx, fy]) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy, r.width, r.height]; }, [sel, fx, fy]);
+  for (let i = 0; i < -J.START * FPS; i++) await p.evaluate((d) => window.__step(d), 1000 / FPS);   // a page clock that starts early
+  const lands = {}, fell = {};
   let y = 0, seg = null, cur = [D.viewport.width * .82, D.viewport.height * .8], typing = null, mv = null; const track = [], log = [];
   const acts = J.pointer.filter((x) => !x.only || x.only === dev).map((x) => ({ ...x }));
   for (let f = 0; f < N; f++) {
@@ -67,12 +81,16 @@ const ease = { inout: (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3
     }
     if (!D.mobile) await p.mouse.move(cur[0], cur[1]);
     if (typing && t >= typing.t) { await p.keyboard.insertText(typing.s[typing.i++]); typing.t += 1 / typing.cps; if (typing.i >= typing.s.length) typing = null; }
-    await p.evaluate(([dt, y]) => window.__step(dt, y), [1000 / FPS, sy]);
+    const near = Math.max(+a, Math.ceil(f / every) * every) - f;            // frames until the next one that is shot
+    await p.evaluate(([dt, y, skip]) => { window.__skip3d = skip; return window.__step(dt, y); }, [1000 / FPS, sy, near > 2]);
+    /* when things that fall on this page land: their downward speed suddenly drops */
+    if (J.WATCH && t >= J.WATCH.from && t < J.WATCH.to) (await p.evaluate((s) => [...document.querySelectorAll(s)].map((e) => { const r = e.getBoundingClientRect(); return [e.innerText.trim(), r.top + r.height / 2 + scrollY]; }), J.WATCH.sel)).forEach(([n, yy]) => { const q = fell[n] || (fell[n] = { y: yy, v: 0 }), v = yy - q.y; if (!lands[n] && q.v > 4 && v < q.v * .4) lands[n] = +t.toFixed(2); q.v = v; q.y = yy; });
     track.push([+cur[0].toFixed(2), +cur[1].toFixed(2)]);
     if (f >= a && f % every === 0) await shot(f);
   }
   async function shot(f) { await p.screenshot({ path: `${out}/${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94, caret: 'initial' }); }
   if (+b >= N) fs.writeFileSync(`${out}/track.json`, JSON.stringify(track));
+  if (+b >= N && J.WATCH) console.log(dev, 'lands', JSON.stringify(Object.values(lands).sort((a, b) => a - b)), 'end', await p.evaluate(() => [scrollY, document.documentElement.scrollHeight - innerHeight]));
   if (+b >= N) console.log(dev, log.map((l) => l.join(' ')).join('\n'));
   await br.close();
 })().catch((e) => { console.error(e); process.exit(1); });

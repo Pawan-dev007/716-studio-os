@@ -1,0 +1,78 @@
+/* node capture.js <desktop|mobile> <outDir> [fromFrame] [toFrame] [every] [siteUrl]
+   Plays the real page on a hand-cranked clock (rAF, timers, dates, CSS animations) and shoots every frame. */
+const { chromium } = require('playwright'); const fs = require('fs'); const J = require('./journey.js');
+const [, , dev, out, a = 0, b = J.FPS * J.DUR, every = 1, url = 'http://localhost:8123/docs/'] = process.argv;
+const D = J.device[dev], FPS = J.FPS, N = J.FPS * J.DUR; fs.mkdirSync(out, { recursive: true });
+
+function clock() {
+  const real = { raf: requestAnimationFrame.bind(window) };
+  const T0 = 1767225600000; let now = 0, id = 1; const timers = new Map(); let rafs = new Map();
+  performance.now = () => now;
+  const RD = Date; window.Date = class extends RD { constructor(...x) { if (x.length) super(...x); else super(T0 + now); } static now() { return T0 + now; } };
+  window.setTimeout = (f, d = 0, ...x) => { timers.set(id, { f, at: now + (+d || 0), x }); return id++; };
+  window.setInterval = (f, d = 0, ...x) => { timers.set(id, { f, at: now + d, every: Math.max(1, d), x }); return id++; };
+  window.clearTimeout = window.clearInterval = (i) => { timers.delete(i); };
+  window.requestAnimationFrame = (f) => { rafs.set(id, f); return id++; };
+  window.cancelAnimationFrame = (i) => { rafs.delete(i); };
+  const seen = new WeakSet();
+  const css = (dt) => document.getAnimations().forEach((an) => {
+    if (!seen.has(an)) { seen.add(an); an.pause(); if (an instanceof CSSTransition) an.currentTime = 0; }
+    const end = an.effect.getComputedTiming().endTime, t = (an.currentTime || 0) + dt;
+    if (t >= end) an.finish(); else an.currentTime = t;
+  });
+  window.__step = async (dt, y) => {
+    if (y != null) scrollTo({ top: y, behavior: 'instant' });
+    await new Promise((r) => real.raf(r));              // scroll events have now been delivered
+    now += dt;
+    [...timers].sort((p, q) => p[1].at - q[1].at).forEach(([i, t]) => { if (t.at <= now && timers.has(i)) { if (t.every) t.at += t.every; else timers.delete(i); t.f(...t.x); } });
+    const q = rafs; rafs = new Map(); q.forEach((f) => f(now));
+    css(dt);
+    await new Promise((r) => real.raf(r)); css(0);      // catch transitions this frame started, at their first frame
+  };
+}
+const ease = { inout: (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  soft: (t) => { const k = .16, m = 1 / (1 - k); return t < k ? m * t * t / (2 * k) : t > 1 - k ? 1 - m * (1 - t) ** 2 / (2 * k) : m * (t - k / 2); } };
+
+(async () => {
+  const br = await chromium.launch({ args: ['--force-color-profile=srgb', '--disable-frame-rate-limit', '--disable-gpu-vsync'] });
+  const ctx = await br.newContext({ viewport: D.viewport, deviceScaleFactor: D.scale, isMobile: D.mobile, hasTouch: D.mobile });
+  const p = await ctx.newPage(); p.on('pageerror', (e) => console.log('pageerror', e.message));
+  await p.addInitScript(clock); await p.goto(url); await p.waitForSelector('.hero-title');
+  await p.evaluate(async () => { const im = [...document.images]; im.forEach((i) => { i.loading = 'eager'; i.decoding = 'sync'; }); await document.fonts.ready; await Promise.all(im.map((i) => i.decode().catch(() => {}))); });
+  const top = (sel, al, n = 0) => p.evaluate(([sel, al, n]) => { const e = document.querySelector(sel); if (!e) throw Error('no ' + sel);
+    let t = 0, o = e; while (o) { t += o.offsetTop; o = o.offsetParent; }        // layout position: ignores transforms and sticky
+    const y = al ? t + e.offsetHeight - innerHeight : t; return Math.max(0, Math.min(y + n * innerHeight, document.documentElement.scrollHeight - innerHeight)); }, [sel, al, n]);
+  const spot = ([sel, fx, fy]) => p.evaluate(([sel, fx, fy]) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy, r.width, r.height]; }, [sel, fx, fy]);
+  let y = 0, seg = null, cur = [D.viewport.width * .82, D.viewport.height * .8], typing = null, mv = null; const track = [], log = [];
+  const acts = J.pointer.filter((x) => !x.only || x.only === dev).map((x) => ({ ...x }));
+  for (let f = 0; f < N; f++) {
+    const t = f / FPS; if (f >= b) break;
+    if (t < J.START) { track.push(null); if (f >= a && f % every === 0) await shot(f); continue; }
+    /* scroll */
+    let sy = null; const k = D.scroll.find((s) => t >= s[0] && t < s[1]);
+    if (k) { if (!seg || seg.k !== k) { seg = { k, y0: await p.evaluate(() => scrollY), y1: await top(...k[2]) }; log.push([k[2][0], Math.round(seg.y0), Math.round(seg.y1)]); }
+      sy = y = seg.y0 + (seg.y1 - seg.y0) * ease[k[3]]((t - k[0]) / (k[1] - k[0])); }
+    else if (seg) { sy = seg.y1; seg = null; }
+    /* pointer: glides in over the last 0.7 s before it is due, along a slight arc */
+    const act = acts.find((x) => !x.done && t >= x.at - (dev === 'mobile' ? .02 : .7));
+    if (act) {
+      if (!mv || mv.act !== act) mv = { act, from: cur, t0: t };
+      const [tx, ty, w, h] = await spot(act.to), q = Math.min(1, (t - mv.t0) / Math.max(.01, act.at - mv.t0)), e = ease.inout(q);
+      const arc = Math.sin(Math.PI * e) * 14; if (!act.hit) cur = [mv.from[0] + (tx - mv.from[0]) * e, mv.from[1] + (ty - mv.from[1]) * e - arc];
+      if (act.tap && t >= act.tap && !act.hit) { act.hit = true; log.push([t.toFixed(2), 'tap', act.to[0], Math.round(cur[0]), Math.round(cur[1]), Math.round(w), Math.round(h)]);
+        const ok = await p.evaluate(([x, y, s]) => { const e = document.elementFromPoint(x, y); return !!e && (!!e.closest(s) || !!e.querySelector(s)); }, [...cur, act.to[0]]); if (!ok) log.push(['MISSED', act.to[0]]);
+        { if (act.type) { await p.focus(act.to[0]); typing = { s: act.type, i: 0, t: t + .18, cps: act.cps }; }
+          else { await p.evaluate((s) => { const e = document.querySelector(s); if (e.type === 'submit') e.focus({ preventScroll: true }); e.click(); }, act.to[0]); } } }
+      if (t >= (act.tap ? act.tap + .12 : act.at)) act.done = true;
+    }
+    if (!D.mobile) await p.mouse.move(cur[0], cur[1]);
+    if (typing && t >= typing.t) { await p.keyboard.insertText(typing.s[typing.i++]); typing.t += 1 / typing.cps; if (typing.i >= typing.s.length) typing = null; }
+    await p.evaluate(([dt, y]) => window.__step(dt, y), [1000 / FPS, sy]);
+    track.push([+cur[0].toFixed(2), +cur[1].toFixed(2)]);
+    if (f >= a && f % every === 0) await shot(f);
+  }
+  async function shot(f) { await p.screenshot({ path: `${out}/${String(f).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 94, caret: 'initial' }); }
+  if (+b >= N) fs.writeFileSync(`${out}/track.json`, JSON.stringify(track));
+  if (+b >= N) console.log(dev, log.map((l) => l.join(' ')).join('\n'));
+  await br.close();
+})().catch((e) => { console.error(e); process.exit(1); });

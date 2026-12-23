@@ -9,6 +9,8 @@ export type MenuItem = { name: string; desc: string; price: number; tags: string
 export type Review = { stars: number; title: string; text: string; pie: string; name: string; where: string; face: string };
 
 export const DATA = {
+  /* the label that stays on screen while this is a demo; set to null for a real store */
+  demo: ['Demo site', 'no real orders'] as [string, string] | null,
   header: {
     brand: 'Licious Pizza',
     nav: [['Menu', '#menu'], ['How it works', '#delivery']] as Link[],
@@ -78,18 +80,10 @@ export const DATA = {
   reviews: {
     label: 'Reviews',
     title: ['Said with their', 'mouths full'],
-    stats: [
-      { value: 4.9, decimals: 1, suffix: '', label: 'rating' },
-      { value: 25, decimals: 0, suffix: ' min', label: 'on average' },
-      { value: 96, decimals: 0, suffix: '%', label: 'on time' }
-    ],
-    items: [
-      { stars: 5, title: 'I timed it, because I wanted the free pizza. No luck.', text: 'Ordered at 11:52, doorbell at 12:14. The box was too hot to hold and the crust was still crackling. I’ll try to catch them out again next week.', pie: 'The Marg', name: 'Maya R.', where: 'Riverside', face: 'var(--c-yellow)' },
-      { stars: 5, title: 'The Hot Head made me cry a little.', text: 'Proper heat, not the polite kind. Ordered it again the next day and added hot honey, which was either brave or stupid. Still thinking about it.', pie: 'Hot Head', name: 'Dev K.', where: 'Downtown', face: 'var(--c-basil)' },
-      { stars: 5, title: 'Finally a delivery pizza that isn’t a wet napkin.', text: 'Leopard char on the crust, sauce that tastes like tomato, and it arrives crisp. I have no idea how they keep it that way on a scooter.', pie: 'Double Pep', name: 'Tomás L.', where: 'Old Mill', face: 'var(--c-sand)' },
-      { stars: 5, title: 'One slice at 1am after a shift. Bless.', text: 'They remembered the extra basil from last time without me asking. The courier even waited while I found the right door code.', pie: 'The Marg, one slice', name: 'Priya S.', where: 'University', face: 'var(--c-yellow)' },
-      { stars: 4, title: 'At the door before I found my wallet.', text: 'Four stars, because now I have no excuse to cook. Six pizzas for a birthday of nine people took them nineteen minutes.', pie: 'Six pies, one birthday', name: 'Jonas W.', where: 'North Park', face: 'var(--c-basil)' }
-    ] as Review[]
+    /* Empty until there are real ones: with no items the whole block, and its footer link, stay off the page.
+       stats: { value: 4.9, decimals: 1, suffix: '', label: 'rating' }; items: see the Review type above. */
+    stats: [] as { value: number; decimals: number; suffix: string; label: string }[],
+    items: [] as Review[]
   },
   faq: {
     label: 'Frequently asked',

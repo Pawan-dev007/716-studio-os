@@ -14,6 +14,7 @@ import './styles/faq.css';
 import './styles/order.css';
 import './styles/footer.css';
 import './styles/cart.css';
+import './styles/demo.css';
 
 // No StrictMode: the motion attaches to the rendered page once, as the original script did.
 createRoot(document.getElementById('root')!).render(<App />);

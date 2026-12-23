@@ -11,6 +11,8 @@ import Faq from './components/Faq';
 import Order from './components/Order';
 import Footer from './components/Footer';
 import Cart from './components/Cart';
+import DemoLabel from './components/DemoLabel';
+import { DATA } from './content';
 import { boot } from './motion/boot';
 
 /* The page, top to bottom. Blocks are <section data-block>, transitions <div data-transition>. The markup is React;
@@ -27,12 +29,13 @@ export default function App() {
         <Conveyor />
         <Menu />
         <Delivery />
-        <Reviews />
+        {DATA.reviews.items.length > 0 && <Reviews />}
         <Faq />
         <Order />
       </main>
       <Footer />
       <Cart />
+      <DemoLabel />
     </>
   );
 }

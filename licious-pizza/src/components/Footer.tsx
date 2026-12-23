@@ -19,7 +19,7 @@ export default function Footer() {
         {d.cols.map((c) => (
           <div key={c.title} className="foot-col t-lead"><h3>{c.title}</h3><ul>
             {c.links
-              ? c.links.map(([t, h]) => <li key={h}><a className="link" href={h}>{t}</a></li>)
+              ? c.links.filter(([, h]) => h !== '#reviews' || DATA.reviews.items.length > 0).map(([t, h]) => <li key={h}><a className="link" href={h}>{t}</a></li>)
               : c.rows?.map((r) => <li key={r[0]}>{r.map((v) => <span key={v}>{v}</span>)}</li>)}
           </ul></div>
         ))}

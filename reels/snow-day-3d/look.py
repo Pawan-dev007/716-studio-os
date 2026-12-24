@@ -2,7 +2,7 @@
 from kit3d import *
 def setup(w=1080, h=1920, spp=64, pct=100, fps=24):
     sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
-    c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 4; c.transparent_max_bounces = 8; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 30; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True; c.denoising_prefilter = 'FAST'; sc.cycles_curves.shape = 'RIBBONS'; sc.cycles_curves.subdivisions = 2; c.use_fast_gi = True; c.ao_bounces_render = 1
+    c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transmission_bounces = 4; c.transparent_max_bounces = 20; c.sample_clamp_indirect = 4; c.sample_clamp_direct = 30; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True; c.denoising_prefilter = 'FAST'; sc.cycles_curves.shape = 'RIBBONS'; sc.cycles_curves.subdivisions = 2; c.use_fast_gi = True; c.ao_bounces_render = 1
     r.resolution_x = w; r.resolution_y = h; r.resolution_percentage = pct; r.fps = fps; r.use_persistent_data = True; r.threads_mode = 'FIXED'; r.threads = 4; r.image_settings.file_format = 'PNG'; r.film_transparent = False
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; return sc
 def area(name, loc, target, size, power, col, parent=None, spread=180):

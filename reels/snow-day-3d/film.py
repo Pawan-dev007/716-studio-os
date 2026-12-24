@@ -55,11 +55,11 @@ def text_layer(name, a):
 def clump(parent, m): return blob('hatsnow', [(0, 0, .33, .19, .18, .09), (.13, -.06, .27, .13), (-.14, -.02, .28, .13), (.02, .12, .28, .15), (-.05, -.15, .26, .12), (.21, .03, .19, .09), (-.22, -.06, .19, .08), (.0, .0, .40, .13), (.05, -.02, .47, .08)], m, parent, .022, 5, .02, 8)
 
 def steam(parent, sec, sh):
-    m = bpy.data.materials.new('steam'); n = N(m); n.b.inputs['Base Color'].default_value = (1, 1, 1, 1); n.b.inputs['Emission Color'].default_value = (.8, .85, 1, 1); n.b.inputs['Emission Strength'].default_value = .5; fz = n('ShaderNodeLayerWeight', [.35]).outputs['Facing']; n.link(n.math('MULTIPLY', n.math('POWER', n.math('SUBTRACT', 1., fz), 2.2), .16), 'Alpha')
-    ps = [(i, ball('steam', .05, m, parent, 20)) for i in range(9)]
+    m = bpy.data.materials.new('steam'); n = N(m); n.b.inputs['Base Color'].default_value = (1, 1, 1, 1); n.b.inputs['Emission Color'].default_value = (.8, .85, 1, 1); n.b.inputs['Emission Strength'].default_value = .5; fz = n('ShaderNodeLayerWeight', [.35]).outputs['Facing']; n.link(n.math('MULTIPLY', n.math('POWER', n.math('SUBTRACT', 1., fz), 1.7), .055), 'Alpha')
+    ps = [(i, ball('steam', .062, m, parent, 24)) for i in range(16)]
     for i, o in ps: o.visible_shadow = False
     def fr(t, f):
-        for i, o in ps: u = (t * .55 + i / 9) % 1; o.location = (math.sin(i * 2 + u * 5) * .03 * (1 + u), 0, .06 + u * .42); q = (.35 + 1.5 * u) * min(1, u * 6) * (1 - u) ** .5; o.scale = (q, q, q * 1.35); key(o, f, 'location', 'scale')
+        for i, o in ps: u = (t * .55 + i / 16) % 1; o.location = (math.sin(i * 2.4 + u * 5) * .028 * (.4 + 1.6 * u), 0, .06 + u * .42); q = (.35 + 1.5 * u) * min(1, u * 6) * (1 - u) ** .5; o.scale = (q, q, q * 1.35); key(o, f, 'location', 'scale')
     sh.bake(fr)
 
 def mug():
@@ -92,7 +92,7 @@ def s1(sh):
     sh.bake(fr); top = V((hx, hy - .02, gz + 1.92))
     chunks(110, sh.sec, lambda r: (HIT + r.uniform(0, .03), top + V((r.gauss(0, .1), r.gauss(0, .1), r.uniform(-.06, .06))), (r.gauss(0, 1.5), r.gauss(-.5, 1.3), r.uniform(.2, 2.4))), 5, (.02, .055), lambda p: .42); powder(9, sh.sec, lambda r: (HIT + r.uniform(0, .05), top, (r.gauss(0, .9), r.gauss(-.2, .8), r.uniform(.1, 1.2))), 6, 110)
     chunks(45, sh.sec, lambda r: (T0 + r.uniform(-.25, .1), s1.rel + V((r.gauss(0, .1), r.gauss(0, .1), 0)), (r.gauss(0, .8), r.gauss(0, .7), r.uniform(.5, 3.5))), 7, (.015, .045), lambda p: .42)
-    area('key', (-.6, -5.6, 3.2), (hx, hy, 1.4), 1.5, 190, '#FFD2A0'); area('rim', (4.7, -.6, 3.3), (hx, hy, 1.4), .9, 230, '#7FB0FF'); flakes((2.2, -2.8, 2.4), (6, 5, 5), 1200, sh.sec)
+    area('key', (-.6, -5.6, 3.0), (hx, hy, 1.3), 1.5, 330, '#FFD2A0'); area('fill', (3.6, -6.6, 1.6), (hx, hy, 1.2), 2.4, 70, '#A9C8FF'); area('rim', (4.7, -.6, 3.3), (hx, hy, 1.4), .9, 230, '#7FB0FF'); flakes((2.2, -2.8, 2.4), (6, 5, 5), 1200, sh.sec)
 
 def s2(sh):
     """The two of them share a look. Then headlights."""
@@ -105,7 +105,7 @@ def s2(sh):
         W.pose(f, (hx, hy, gz), yaw=track(t, [(0, 6), (.95, 10), (1.3, -12)]), lean=track(t, [(0, 0), (1.0, 2), (1.25, -5)]), crouch=j, head=track(t, [(0, (5, 0, 4)), (.10, (5, 0, 4)), (.42, (10, 30, -4)), (.95, (10, 30, -4)), (1.28, (-3, -26, 0)), (9, (-3, -26, 0))]), look=track(t, [(0, (0, 2)), (.08, (0, 2)), (.28, (26, 20)), (.98, (26, 20)), (1.14, (-20, 0)), (1.5, (-14, 0))]), lid=max(track(t, [(0, .46), (.95, .40), (1.18, -.22)]), 1 - abs(t - .62) / .09), brow=track(t, [(0, -.1), (.5, .2), (1.0, .2), (1.24, 1.5)]), tilt=track(t, [(0, -4), (.5, 6), (1.25, 12)]), smile=0, hands=[tuple(org + V((-.42, -.08, .50 + track(t, [(1.05, 0), (1.3, .12)])))), tuple(S.at(1.04))], feet=((-.16, .02, 0), (.17, -.02, 0)), elbow=(.9, .35, -.5))
         hl.data.energy = 230 * ease(t, .92, 1.9); hl.data.keyframe_insert('energy', frame=f); am.data.energy = 260 * ease(t, .85, 1.2) * (max(0, math.sin((t - .85) * 2 * PI * 1.9)) ** 2); am.data.keyframe_insert('energy', frame=f); hl.location = (lerp(-5, -1.0, ease(t, .9, 2.25)), -7.5, 1.3); key(hl, f, 'location')
         camera((1.98, -5.35 + .32 * ease(t, 0, 2.2), 1.50), (hx + .22, hy, 1.27), 47, fstop=1.6, focus=(hx, hy - .25, 1.5)); key(bpy.context.scene.camera, f, 'location', 'rotation_euler')
-    sh.bake(fr); area('key', (-.6, -5.6, 3.2), (hx, hy, 1.4), 1.5, 150, '#FFD2A0'); area('rim', (4.7, -.6, 3.3), (hx, hy, 1.4), .9, 230, '#7FB0FF'); flakes((2.2, -2.4, 2.4), (6, 4, 5), 1000, sh.sec, 4)
+    sh.bake(fr); area('key', (-.6, -5.6, 2.9), (hx, hy, 1.3), 1.5, 270, '#FFD2A0'); area('fill', (3.6, -6.6, 1.6), (hx, hy, 1.2), 2.4, 80, '#A9C8FF'); area('rim', (4.7, -.6, 3.3), (hx, hy, 1.4), .9, 230, '#7FB0FF'); flakes((2.2, -2.4, 2.4), (6, 4, 5), 1000, sh.sec, 4)
 
 def beacon(t): return max(0, math.sin(t * 2 * PI * 1.9)) ** 2
 def spray(sh, y, n, seed, v, t1, side=(-1, 1)):
@@ -119,8 +119,8 @@ def s3(sh):
     def fr(t, f):
         T.pose(f, (0, ty(t), 0), pitch=.7 * math.sin(t * 13), roll=.8 * math.sin(t * 9.1), bob=.022 * math.sin(t * 21), beacon=beacon(t)); k = ease(t, .2, 2.25); s = .010 + .035 * k
         camera((.95 - .1 * k + s * math.sin(t * 57), -.15 + s * math.sin(t * 43), .80 + s * math.sin(t * 71)), (-.05, -7.4, 1.72 + .02 * math.sin(t * 50)), 37, roll=-3 + 1.2 * k, fstop=4, focus=(0, ty(t) + 3, 1)); key(bpy.context.scene.camera, f, 'location', 'rotation_euler'); bpy.context.scene.camera.data.dof.keyframe_insert('focus_distance', frame=f)
-    sh.bake(fr); spray(sh, by, 420, 21, lambda t: vel, sh.sec - .15); area('fill', (-4.5, -1.5, 4), (0, -7, 1), 3, 260, '#7FB0FF'); area('kick', (4.5, -5, 3), (0, -7, 1), 2, 200, '#FFB070'); flakes((0, -5, 2.6), (8, 12, 6), 2200, sh.sec, 8, vel=(.25, .5, -1.1))
-    powder(8, sh.sec, lambda r: (1.88 + r.uniform(0, .14), (.6 + r.gauss(0, .3), -2.2, .6), (r.gauss(.1, .5), 5.5, r.uniform(.6, 1.6))), 77, 260, (.006, .02))
+    sh.bake(fr); spray(sh, by, 420, 21, lambda t: vel, sh.sec - .15); area('fill', (-4.5, -1.5, 4), (0, -7, 1), 3, 260, '#7FB0FF'); area('kick', (4.5, -3, 3), (0, -7, 1), 2, 420, '#FFC080'); area('front', (-1.6, .4, 2.6), (0, -5.5, .7), 2, 330, '#FFE6C0'); flakes((0, -5, 2.6), (8, 12, 6), 2200, sh.sec, 8, vel=(.25, .5, -1.1))
+    powder(8, sh.sec, lambda r: (1.66 + r.uniform(0, .16), (.6 + r.gauss(0, .3), -2.2, .6), (r.gauss(.1, .5), 5.5, r.uniform(.6, 1.6))), 77, 260, (.006, .02))
 
 def s4(sh):
     """From above: the clean stripe."""
@@ -129,7 +129,8 @@ def s4(sh):
         T.pose(f, (0, ty(t), 0), pitch=.6 * math.sin(t * 13) * (1 - ease(t, 1.2, 1.9)) - 1.6 * ease(t, 1.2, 1.7) * (1 - ease(t, 1.75, 2.0)), roll=.7 * math.sin(t * 9) * (1 - ease(t, 1.2, 1.9)), bob=.015 * math.sin(t * 21), beacon=beacon(t + .3))
         S.aim(org + V((.68, -.10, 1.75)), (-.02, -.04, -1), (-.8, -1, 0), f, look=(-20, 0), lid=0, tilt=10); W.pose(f, (hx, hy, gz), yaw=track(t, [(0, -48), (1.9, -88)]), head=(0, -14, 0), look=(-10, 0), lid=0, brow=1, hands=[tuple(org + V((-.10, -.42, .55))), tuple(S.at(1.04))])
         k = ease(t, -.4, 2.3); camera((-3.3 + .7 * k, -15.6 + 2.2 * k, 5.0 + .5 * k), (.45, -4.9 + .5 * k, .55), 33, fstop=8, focus=(0, -5, 1)); key(bpy.context.scene.camera, f, 'location', 'rotation_euler')
-    sh.bake(fr); spray(sh, by, 230, 31, lambda t: 5.5 * (1 - clamp(t / 1.9)) ** .9, 1.6); area('fill', (-6, -9, 6), (0, -5, .5), 4, 420, '#8FB8FF'); flakes((0, -8, 3), (10, 14, 8), 2600, sh.sec, 12)
+    sh.bake(fr); chunks(260, sh.sec, lambda r: (lambda t0, k: (t0, (k * r.uniform(.2, 1.4), by(t0) + r.uniform(0, .3), r.uniform(.4, 1.0)), (k * r.uniform(.6, 2.6), 5.0 * (1 - clamp(t0 / 1.9)) ** .9 + r.uniform(.3, 1.4), r.uniform(1.4, 3.6))))(r.uniform(0, 1.55), r.choice((-1, 1))), 90, (.05, .13), lambda p: .3, 1.1); area('walt', (4.6, -5.4, 3), (hx, hy, 1.2), 1.2, 110, '#FFC890')
+    spray(sh, by, 300, 31, lambda t: 5.5 * (1 - clamp(t / 1.9)) ** .9, 1.6); area('fill', (-6, -9, 6), (0, -5, .5), 4, 420, '#8FB8FF'); flakes((0, -8, 3), (10, 14, 8), 2600, sh.sec, 12)
 
 def s5(sh):
     """Coffee. The shovel can finally close its eyes."""
@@ -140,8 +141,8 @@ def s5(sh):
         hm = org + V(track(t, [(0, (-.17, -.42, .72)), (1.25, (-.17, -.42, .72)), (1.62, (-.42, -.44, 1.18)), (2.05, (-.42, -.44, 1.18)), (2.55, (-.06, -.47, 1.00)), (9, (-.06, -.47, 1.00))])); 
         W.pose(f, (hx, hy, gz), yaw=track(t, [(0, -4), (1.2, -4), (1.6, -18), (2.1, -16), (2.6, 2)]), crouch=breathe, lean=track(t, [(0, 2), (1.6, -3), (2.6, -2)]), head=track(t, [(0, (3, 4, 0)), (1.18, (3, 4, 0)), (1.48, (-3, -26, 0)), (2.1, (-5, -26, 4)), (2.55, (-7, 0, 0))]), look=track(t, [(0, (0, 2)), (1.18, (0, 2)), (1.36, (-24, 0)), (2.1, (-18, 0)), (2.4, (0, 0))]), lid=max(track(t, [(0, .42), (1.2, .4), (1.4, .0), (2.1, .2), (2.5, 1)]), 1 - abs(t - .55) / .09), smile=track(t, [(0, .3), (1.5, 1), (9, 1)]), brow=track(t, [(0, 0), (1.5, .9), (2.5, .7)]), tilt=4, hands=[tuple(hm), tuple(org + V((.30, -.30, .60)))], hrot=((0, 0, 0), (0, 0, 0)), feet=((-.16, .02, 0), (.17, -.02, 0)), elbow=(1, .2, -.7))
         mg.location = hm + V((-.0, -.075, -.03)); mg.rotation_quaternion = Euler((rad(track(t, [(2.05, 0), (2.6, -16), (9, -16)])), 0, rad(200))).to_quaternion(); key(mg, f, 'location', 'rotation_quaternion')
-        k = ease(t, -.5, 3.4); k = ease(t, .9, 2.9); camera((3.0 - .05 * k, -10.4 + 4.0 * k, 1.62 - .22 * k), (2.0 + .92 * k, -2.5, 1.40 - .10 * k), 44, fstop=2, focus=(hx, hy - .3, 1.4)); key(bpy.context.scene.camera, f, 'location', 'rotation_euler')
-    sh.bake(fr); area('key', (.2, -7.4, 3.6), (hx, hy, 1.3), 1.6, 260, '#FFD2A0'); area('rim', (5.0, -.4, 3.4), (hx, hy, 1.4), .9, 260, '#7FB0FF'); area('tk', (2.0, -8, 2.6), (.9, -4.6, 1.1), 1.5, 90, '#CFE0FF'); flakes((1.7, -2.6, 2.4), (6, 5, 5), 800, sh.sec, 15, vel=(.1, -.05, -.75))
+        k = ease(t, -.5, 3.4); k = ease(t, .9, 2.9); camera((3.0 - .05 * k, -9.3 + 2.9 * k, 1.60 - .20 * k), (1.95 + .97 * k, -2.5, 1.40 - .10 * k), 44, fstop=2, focus=(hx, hy - .3, 1.4)); key(bpy.context.scene.camera, f, 'location', 'rotation_euler')
+    sh.bake(fr); area('key', (.2, -7.4, 3.4), (hx, hy, 1.2), 1.6, 400, '#FFD2A0'); area('rim', (5.0, -.4, 3.4), (hx, hy, 1.4), .9, 260, '#7FB0FF'); area('tk', (2.0, -8, 2.6), (.9, -4.6, 1.1), 1.5, 90, '#CFE0FF'); flakes((1.7, -2.6, 2.4), (6, 5, 5), 800, sh.sec, 15, vel=(.1, -.05, -.75))
 
 def s6(sh):
     """The name, in letters you could climb on."""

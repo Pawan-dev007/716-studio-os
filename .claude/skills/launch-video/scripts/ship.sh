@@ -4,6 +4,7 @@
 set -euo pipefail
 SK="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 D="$(cd "${1:?project dir}" && pwd)"; BED="${2:-bright}"; OUT="${3:-$D/renders/$(basename "$D").mp4}"
+mkdir -p "$(dirname "$OUT")"; OUT="$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")"   # absolute: we cd below
 # GPU on a Mac; cloud containers have none, so leave the renderer on its default there
 [ "$(uname)" = Darwin ] && export PRODUCER_BROWSER_GPU_MODE="${PRODUCER_BROWSER_GPU_MODE:-hardware}"
 python3 -c "import numpy, scipy" 2>/dev/null || python3 -m pip install -q numpy scipy

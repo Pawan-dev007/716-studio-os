@@ -1,2 +1,5 @@
 reels/*/check/
 reels/*/*.txt
+reels/*/renders/
+reels/*/.hyperframes/
+__pycache__/

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>one-crew-all-year</title>
+    <script src="assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/film.css" />
+    <script src="assets/kit2.js"></script>
+    <script src="assets/yard.js"></script>
+  </head>
+  <body>
+    <div id="root" class="t-clean" data-composition-id="main" data-start="0" data-duration="20" data-width="1080" data-height="1920">
+      <section id="s1" class="scene clip" data-start="0" data-duration="20" data-track-index="1">
+        <div id="wash"></div>
+        <canvas id="drift" width="1080" height="1920"></canvas>
+
+        <!-- 1 open -->
+        <div id="open" class="layer">
+          <div class="abs hook" id="hook1">Four seasons.</div>
+          <div class="abs hook" id="hook2">Four people to call?</div>
+          <div class="abs rem" id="r1"><i></i><div><b>Find someone to mow</b><span>Every Saturday</span></div></div>
+          <div class="abs rem" id="r2"><i></i><div><b>Book spring cleanup</b><span class="late">Overdue</span></div></div>
+          <div class="abs rem" id="r3"><i></i><div><b>Leaves. Again.</b><span class="late">Overdue</span></div></div>
+          <div class="abs rem" id="r4"><i></i><div><b>Who plows our driveway??</b><span class="late">Today, 6:40 AM</span></div></div>
+        </div>
+
+        <!-- 2 ask -->
+        <div id="ask" class="layer">
+          <div class="abs chipx" id="c1">Mowing</div>
+          <div class="abs chipx" id="c2">Cleanups</div>
+          <div class="abs chipx" id="c3">Snow</div>
+          <div class="abs" id="bar"></div>
+          <div class="abs" id="barin">
+            <svg class="mag" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg>
+            <div id="q"><span id="qt"></span><span class="caret" id="caret"></span></div>
+          </div>
+          <div class="abs" id="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></div>
+        </div>
+
+        <!-- 3 the year -->
+        <div id="svc" class="abs"><div class="w" id="w0">Snow plowing</div><div class="w" id="w1">Spring cleanup</div><div class="w" id="w2">Lawn mowing</div><div class="w" id="w3">Fall cleanup</div><div class="w" id="w4">And snow again.</div></div>
+        <div id="dial" class="abs"><div class="strip" id="stripA" data-layout-allow-overlap></div><div class="win0" id="win0"><div class="strip" id="stripB" data-layout-allow-overlap></div></div></div>
+        <div id="ticks" class="abs">
+          <div class="tk" id="k0"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i>Snow</div>
+          <div class="tk" id="k1"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i>Spring</div>
+          <div class="tk" id="k2"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i>Mow</div>
+          <div class="tk" id="k3"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i>Fall</div>
+        </div>
+
+        <!-- 4 plan card (sits under the map) -->
+        <div id="plan" class="abs">
+          <div class="abs pt" id="pt">Full Year Property<br />Maintenance</div>
+          <div class="abs pr" id="p0"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i>Lawn mowing</div>
+          <div class="abs pr" id="p1"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i>Spring cleanup</div>
+          <div class="abs pr" id="p2"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i>Fall cleanup</div>
+          <div class="abs pr" id="p3"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i>Snow plowing</div>
+          <div class="abs" id="off"><b id="offn">$0</b><span>off the<br />full-year plan</span></div>
+          <div class="abs" id="est">Request a free estimate</div>
+        </div>
+        <div id="map" class="abs"><canvas id="yard" width="960" height="960"></canvas></div>
+
+        <!-- 5 close -->
+        <div id="close" class="layer">
+          <div class="abs line" id="l1">One crew.</div>
+          <div class="abs line" id="l2"><span id="l2a">All</span> <span class="serif" id="l2b">year.</span></div>
+          <div class="abs" id="logo"><img src="assets/img/logo.png" alt="716 Lawn Care" /></div>
+          <div class="abs" id="tel">(716) 466-9969</div>
+          <div class="abs" id="url">716lawncare.com</div>
+        </div>
+
+        <div class="abs" id="tap"></div>
+      </section>
+      <div class="grain clip" id="grain" data-start="0" data-duration="20" data-track-index="9"></div>
+    </div>
+    <script src="assets/film.js"></script>
+    <script>const tl = window.buildMain(); window.__timelines["main"] = tl; tl.seek(0);</script>
+  </body>
+</html>

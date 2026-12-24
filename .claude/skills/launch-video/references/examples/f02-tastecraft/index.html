@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>tastecraft</title>
+    <script src="../../../template/assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/f02.css" />
+    <script src="assets/kit2.js"></script>
+  </head>
+  <body>
+    <div id="root" class="t-glow" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080">
+      <svg class="defs" width="0" height="0" aria-hidden="true">
+        <defs>
+          <linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3F5BFF" /><stop offset="1" stop-color="#B05CFF" /></linearGradient>
+          <linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5FA2" /><stop offset="1" stop-color="#FF8A3D" /></linearGradient>
+          <linearGradient id="gH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3F5BFF" /><stop offset=".35" stop-color="#B05CFF" /><stop offset=".7" stop-color="#FF5FA2" /><stop offset="1" stop-color="#FF8A3D" /></linearGradient>
+          <linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5FA2" stop-opacity=".35" /><stop offset="1" stop-color="#FF5FA2" stop-opacity="0" /></linearGradient>
+        </defs>
+      </svg>
+
+      <!-- A · horizon, mark, prompt, send, beam (b0 → b5.5) -->
+      <section id="sa" class="scene clip" data-start="0" data-duration="2.619" data-track-index="1">
+        <div class="hzw" id="a-hzw"><div class="horizon" id="a-hz"></div></div>
+        <div class="flare" id="a-flare"></div>
+        <div class="a-lock" id="a-lock">
+          <svg class="mk" id="a-mk" viewBox="0 0 64 64"><rect id="a-mka" x="4" y="4" width="38" height="38" rx="12" fill="url(#gA)" /><rect id="a-mkb" x="22" y="22" width="38" height="38" rx="12" fill="url(#gB)" class="mkb" /></svg>
+          <b id="a-word">tastecraft</b>
+        </div>
+        <div class="beam" id="a-beam"></div>
+        <div class="prompt a-prompt" id="a-prompt">
+          <div class="ptext" id="a-ptext"><span class="ph" id="a-ph">Ask tastecraft to build something with taste…</span><span id="a-t1"></span><span class="serif" id="a-t2"></span><span class="caret" id="a-caret"></span></div>
+          <div class="prow" id="a-prow">
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>Attach</span>
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>Public</span>
+            <span class="a-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></span>
+            <span class="send" id="a-send"><svg viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></span>
+          </div>
+        </div>
+        <svg class="cursor" id="a-cur" viewBox="0 0 26 32"><path d="M2 2 L2 26 L8.5 19.5 L13 30 L17 28.3 L12.6 18 L22 18 Z" fill="#F2F2F4" stroke="#111113" stroke-width="1.6" stroke-linejoin="round" /></svg>
+      </section>
+
+      <!-- B · build workspace (b5.5 → b20.5) -->
+      <section id="sb" class="scene clip" data-start="2.619" data-duration="7.143" data-track-index="1">
+        <div class="glow" id="b-glow" style="left:560px;top:820px;width:1300px;height:500px;background:rgba(176,92,255,.16)"></div>
+        <div class="cam" id="b-cam">
+          <!-- top bar -->
+          <div class="tb" id="b-tb">
+            <div class="tb-brand"><svg class="mk" viewBox="0 0 64 64"><rect x="4" y="4" width="38" height="38" rx="12" fill="url(#gA)" /><rect x="22" y="22" width="38" height="38" rx="12" fill="url(#gB)" class="mkb" /></svg><b>tastecraft</b><i class="tb-div"></i><span class="tb-proj"><i></i>Clay &amp; Kiln</span><span class="tb-draft">Draft</span></div>
+            <div class="tb-seg" id="b-seg"><i class="tb-ind" id="b-ind"></i>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5" /><path d="M11 18.5h2" /></svg></span>
+            </div>
+            <div class="tb-btn tb-theme" id="b-themebtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" /><circle cx="7.5" cy="11" r="1.2" fill="currentColor" /><circle cx="10.5" cy="7.2" r="1.2" fill="currentColor" /><circle cx="15" cy="7.6" r="1.2" fill="currentColor" /></svg>Theme</div>
+            <div class="tb-btn tb-share">Share</div>
+            <div class="tb-pub" id="b-pub"><span id="b-pubtxt">Publish</span><span class="tb-pubbusy" id="b-pubbusy"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8" stroke-dasharray="16 40" /></svg>Publishing</span></div>
+          </div>
+
+          <!-- left panel -->
+          <div class="lp" id="b-lp">
+            <div class="lp-tabs"><i class="lp-ind" id="b-lpind"></i><span id="b-tabchat">Chat</span><span id="b-tabcloud">Cloud</span></div>
+            <div class="lp-vp" id="b-chatvp">
+              <div class="lp-chat" id="b-chat">
+                <div class="ub" id="b-ub">Build a booking site for my ceramics studio — warm, earthy, <span class="serif">tasteful</span></div>
+                <div class="al" id="b-al"><svg class="mk" viewBox="0 0 64 64"><rect x="4" y="4" width="38" height="38" rx="12" fill="url(#gA)" /><rect x="22" y="22" width="38" height="38" rx="12" fill="url(#gB)" class="mkb" /></svg><b>tastecraft</b><span class="al-s"><span class="shimmer" id="b-think">thinking with <span class="serif">taste</span>…</span><span class="al-done" id="b-aldone">built in 38 seconds</span></span></div>
+                <div id="b-steps"></div>
+                <div class="am" id="b-ready">Clay &amp; Kiln is ready: four pages, a class calendar and checkout, all built with <span class="serif">taste</span>.</div>
+                <div class="ub ub2" id="b-ub2">Make it warmer</div>
+                <div class="st st-x" id="b-x1" style="top:684px"><span class="ck on"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>Headline rewritten, warmer</div>
+                <div class="st st-x" id="b-x2" style="top:738px"><span class="ck on"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>Theme set to Kiln</div>
+              </div>
+            </div>
+            <div class="lp-cloud" id="b-cloud">
+              <div class="cl-h"><b>bookings</b><span class="live"><i id="b-livedot"></i>Live</span><span class="cl-n mono"><span id="b-rows">0</span> rows</span></div>
+              <div class="cl-tabs"><span class="on">Database</span><span>Auth</span><span>Storage</span><span>Payments</span></div>
+              <div class="cl-th mono"><span style="left:28px">Guest</span><span style="left:300px">Class</span><span style="left:560px">When</span><span style="right:28px">Paid</span></div>
+              <div class="cl-body" id="b-tbody"></div>
+              <div class="cl-foot mono">Realtime on · row-level security · backups nightly</div>
+            </div>
+            <div class="lp-in"><span>Ask tastecraft…</span><i><svg viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></i></div>
+          </div>
+
+          <!-- preview window -->
+          <div class="win pv" id="b-win">
+            <div class="bar"><i></i><i></i><i></i><span class="url">clayandkiln · preview</span><span class="pv-st" id="b-st"><span class="shimmer" id="b-stb">Building…</span><span class="pv-ok" id="b-sto"><i></i>Ready</span></span></div>
+            <div class="pv-prog" id="b-prog"></div>
+            <div class="pv-vp">
+              <div class="layer" id="b-sand"></div>
+              <div class="layer" id="b-kiln"></div>
+              <div class="wipe-edge" id="b-edge"></div>
+            </div>
+          </div>
+
+          <!-- phone (mobile view) -->
+          <div class="phone" id="b-phone"><div class="screen kilnv"><div class="island"></div><div class="m-site" id="b-msite"></div></div></div>
+
+          <!-- headline edit -->
+          <div class="sel" id="b-sel"><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><span class="sel-tag mono">Heading</span></div>
+          <div class="pop" id="b-pop"><svg class="mk" viewBox="0 0 64 64"><rect x="4" y="4" width="38" height="38" rx="12" fill="url(#gA)" /><rect x="22" y="22" width="38" height="38" rx="12" fill="url(#gB)" class="mkb" /></svg><span class="pop-t"><span class="pop-ph" id="b-popph">Edit with taste…</span><span id="b-popt"></span></span><i id="b-popsend"><svg viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></i></div>
+
+          <!-- theme popover -->
+          <div class="thp" id="b-thp">
+            <div class="thp-h">Theme</div>
+            <div class="thp-ring" id="b-ring"></div>
+            <div class="sw" style="left:28px"><i style="background:linear-gradient(135deg,#F4EDE3 50%,#B4532A 50%)"></i><span>Sand</span></div>
+            <div class="sw" style="left:112px"><i style="background:linear-gradient(135deg,#221914 50%,#E58C5A 50%)"></i><span>Kiln</span></div>
+            <div class="sw" style="left:196px"><i style="background:linear-gradient(135deg,#E3E8DC 50%,#4E6B47 50%)"></i><span>Moss</span></div>
+            <div class="sw" style="left:280px"><i style="background:linear-gradient(135deg,#E4E7EC 50%,#3A4A66 50%)"></i><span>Slate</span></div>
+          </div>
+
+          <div class="touch" id="b-touch"></div>
+          <svg class="cursor" id="b-cur" viewBox="0 0 26 32"><path d="M2 2 L2 26 L8.5 19.5 L13 30 L17 28.3 L12.6 18 L22 18 Z" fill="#F2F2F4" stroke="#111113" stroke-width="1.6" stroke-linejoin="round" /></svg>
+        </div>
+      </section>
+
+      <!-- D · published, live (b20.5 → b25) -->
+      <section id="sd" class="scene clip" data-start="9.762" data-duration="2.143" data-track-index="1">
+        <div class="horizon" id="d-hz"></div>
+        <div class="cam" id="d-cam">
+          <div class="win pv" id="d-win">
+            <div class="bar"><i></i><i></i><i></i>
+              <span class="url d-url"><svg class="d-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg><span class="shimmer" id="d-pubing">Publishing…</span><span id="d-url"></span></span>
+              <span class="d-live" id="d-live"><i></i>Live</span>
+            </div>
+            <div class="pv-prog" id="d-prog"></div>
+            <div class="pv-vp"><div class="layer" id="d-site"></div></div>
+          </div>
+          <div class="vis" id="d-v1" style="left:250px;top:300px"><i style="background:#FF8A3D"></i>Visitor · Porto</div>
+          <div class="vis" id="d-v2" style="left:1460px;top:240px"><i style="background:#B05CFF"></i>Visitor · Lyon</div>
+          <div class="vis" id="d-v3" style="left:1500px;top:700px"><i style="background:#3F5BFF"></i>Booking · Wheel basics</div>
+        </div>
+        <div class="toast d-toast" id="d-toast"><span class="okc"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9" /></svg></span><span>Live at <b>clayandkiln.tastecraft.app</b></span><span class="d-copy" id="d-copy"><span id="d-copy1">Copy link</span><span id="d-copy2">Copied</span></span></div>
+        <svg class="cursor" id="d-cur" viewBox="0 0 26 32"><path d="M2 2 L2 26 L8.5 19.5 L13 30 L17 28.3 L12.6 18 L22 18 Z" fill="#F2F2F4" stroke="#111113" stroke-width="1.6" stroke-linejoin="round" /></svg>
+      </section>
+
+      <!-- E · analytics bento (b25 → b30) -->
+      <section id="se" class="scene clip" data-start="11.905" data-duration="2.381" data-track-index="1">
+        <div class="glow" style="left:300px;top:760px;width:1300px;height:520px;background:rgba(63,91,255,.12)"></div>
+        <div class="cam" id="e-cam">
+          <div class="e-head" id="e-head"><svg class="mk" viewBox="0 0 64 64"><rect x="4" y="4" width="38" height="38" rx="12" fill="url(#gA)" /><rect x="22" y="22" width="38" height="38" rx="12" fill="url(#gB)" class="mkb" /></svg><b>Clay &amp; Kiln</b><span class="e-sub">Analytics</span><span class="live"><i id="e-livedot"></i>Live</span>
+            <div class="e-seg" id="e-seg"><i class="e-ind" id="e-ind"></i><span>24h</span><span>7d</span><span>30d</span></div>
+          </div>
+          <div class="bx" id="e-c1" style="left:120px;top:200px;width:780px;height:420px">
+            <div class="bx-k">Visitors</div><div class="bx-v" id="e-vis">0</div><span class="delta">+38%</span>
+            <svg class="e-area" viewBox="0 0 720 200" preserveAspectRatio="none"><defs><clipPath id="e-clip"><rect id="e-cliprect" x="0" y="0" width="0" height="200" /></clipPath></defs><g clip-path="url(#e-clip)"><path id="e-areap" fill="url(#gV)" d="" /><path id="e-line" fill="none" stroke="url(#gH)" stroke-width="3.5" stroke-linejoin="round" d="" /></g></svg>
+            <div class="e-dot" id="e-dot"></div>
+            <div class="e-tip" id="e-tip"><b>612</b> visitors · Sat</div>
+            <div class="e-axis mono"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          </div>
+          <div class="bx" id="e-c2" style="left:930px;top:200px;width:420px;height:420px">
+            <div class="bx-k">Bookings</div><div class="bx-v" id="e-book">0</div><span class="delta">+21</span>
+            <div class="e-bars" id="e-bars"></div>
+          </div>
+          <div class="bx" id="e-c3" style="left:1380px;top:200px;width:420px;height:420px">
+            <div class="bx-k">Revenue</div><div class="bx-v" id="e-rev">€0</div>
+            <div class="e-rl"><span>Avg. per class</span><b>€49.50</b></div>
+            <div class="e-rl"><span>Repeat guests</span><b>34%</b></div>
+            <div class="e-rl"><span>Refunds</span><b>0</b></div>
+          </div>
+          <div class="bx" id="e-c4" style="left:120px;top:650px;width:640px;height:330px">
+            <div class="bx-k">Most booked</div>
+            <div class="pc" style="top:84px"><span>Wheel basics · Sat 10:00</span><b>92%</b><i><em id="e-p1"></em></i></div>
+            <div class="pc" style="top:164px"><span>Glaze night · Thu 19:00</span><b>78%</b><i><em id="e-p2"></em></i></div>
+            <div class="pc" style="top:244px"><span>Raku weekend · Sat 14:00</span><b>64%</b><i><em id="e-p3"></em></i></div>
+          </div>
+          <div class="bx" id="e-c5" style="left:790px;top:650px;width:560px;height:330px">
+            <div class="bx-k">Live activity</div>
+            <div class="feed" id="e-feed"></div>
+          </div>
+          <div class="bx" id="e-c6" style="left:1380px;top:650px;width:420px;height:330px">
+            <div class="bx-k"><span class="serif">Taste</span> score</div>
+            <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10" /><circle id="e-ring" cx="60" cy="60" r="50" fill="none" stroke="url(#gH)" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)" /></svg>
+            <div class="ring-v" id="e-score">0</div>
+            <div class="ring-l">design · copy · speed</div>
+          </div>
+          <svg class="cursor" id="e-cur" viewBox="0 0 26 32"><path d="M2 2 L2 26 L8.5 19.5 L13 30 L17 28.3 L12.6 18 L22 18 Z" fill="#F2F2F4" stroke="#111113" stroke-width="1.6" stroke-linejoin="round" /></svg>
+        </div>
+      </section>
+
+      <!-- F · built with taste showcase (b30 → b36) -->
+      <section id="sf" class="scene clip" data-start="14.286" data-duration="2.857" data-track-index="1">
+        <div class="horizon f-hz" id="f-hz"></div>
+        <div class="f-head" id="f-head">Built with <span class="serif">taste</span>, this week</div>
+        <div class="f-sub" id="f-sub">Four more studios, shipped on tastecraft</div>
+        <div class="f-deck" id="f-deck"></div>
+        <div class="f-dot" id="f-dot"></div>
+        <svg class="cursor" id="f-cur" viewBox="0 0 26 32"><path d="M2 2 L2 26 L8.5 19.5 L13 30 L17 28.3 L12.6 18 L22 18 Z" fill="#F2F2F4" stroke="#111113" stroke-width="1.6" stroke-linejoin="round" /></svg>
+      </section>
+
+      <!-- G · horizon lockup (b36 → b42) -->
+      <section id="sg" class="scene clip" data-start="17.143" data-duration="2.857" data-track-index="1">
+        <div class="horizon" id="g-hz"></div>
+        <div class="g-lock" id="g-lock">
+          <div class="g-row"><svg class="mk" id="g-mk" viewBox="0 0 64 64"><rect id="g-mka" x="4" y="4" width="38" height="38" rx="12" fill="url(#gA)" /><rect id="g-mkb" x="22" y="22" width="38" height="38" rx="12" fill="url(#gB)" class="mkb" /></svg><b id="g-word">tastecraft</b></div>
+          <div class="g-line" id="g-line">Build it with <span class="serif">taste.</span></div>
+          <div class="g-url mono" id="g-url">tastecraft.app</div>
+        </div>
+      </section>
+
+      <div class="grain clip" id="grain" data-start="0" data-duration="20" data-track-index="9"></div>
+    </div>
+    <script src="assets/f02.js"></script>
+    <script>const tl = window.buildMain(); window.__timelines["main"] = tl; tl.seek(0);</script>
+  </body>
+</html>

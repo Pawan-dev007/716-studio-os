@@ -1,0 +1,108 @@
+/* base.css — shared design system for the ten 20 s "taste" UI films.
+   Put ONE theme class on #root: .t-clean | .t-cosmic | .t-omni | .t-glow
+   Everything is tokenised; scenes style with var(--…) only. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); letter-spacing: -0.02em; }
+.scene { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+.center { position: absolute; inset: 0; display: grid; place-items: center; }
+.abs { position: absolute; }
+.serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.mono { font-family: var(--mono); letter-spacing: 0; }
+
+/* ---------------- themes ---------------- */
+/* Base44 clean: warm off-white, floating white UI, one accent */
+.t-clean { --bg: #EEEBE6; --bg2: #E6E2DB; --panel: #FFFFFF; --panel2: #F6F4F0; --ink: #17161A; --muted: #67625C; --line: #E2DED7;
+  --accent: #FF5A1F; --accent-ink: #FFFFFF; --soft: #FFE6DA;
+  --shadow: 0 40px 80px -30px rgba(40,30,20,.28), 0 0 0 1px rgba(40,30,20,.06);
+  --sans: "Geist", "Helvetica Neue", sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "Geist Mono", ui-monospace, monospace; }
+/* Gemini-style cosmic dark: deep navy space, particles, iridescent gradient */
+.t-cosmic { --bg: #05070D; --bg2: #0B1020; --panel: rgba(22,27,44,.78); --panel2: #141A2C; --ink: #ECEFF6; --muted: #8E97AD; --line: rgba(255,255,255,.10);
+  --accent: #7AA2FF; --accent-ink: #05070D; --soft: rgba(122,162,255,.16);
+  --g1: #4C7DFF; --g2: #9B6BFF; --g3: #FF6FA8; --g4: #FFB46A;
+  --shadow: 0 40px 100px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08);
+  --sans: "Plus Jakarta Sans", "Helvetica Neue", sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "Geist Mono", ui-monospace, monospace; }
+/* Gemini-Omni-style bright: pure light, floating rounded media, colourful chips */
+.t-omni { --bg: #FBFBFD; --bg2: #F1F2F6; --panel: #FFFFFF; --panel2: #F4F5F9; --ink: #121318; --muted: #5F6370; --line: #E6E7EC;
+  --accent: #3D6BFF; --accent-ink: #FFFFFF; --soft: #E8EEFF;
+  --c1: #3D6BFF; --c2: #FF5A4A; --c3: #FFBE2E; --c4: #22B573; --c5: #A45BFF;
+  --shadow: 0 30px 70px -28px rgba(30,40,80,.28), 0 0 0 1px rgba(30,40,80,.05);
+  --sans: "Plus Jakarta Sans", "Helvetica Neue", sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "Geist Mono", ui-monospace, monospace; }
+/* Lovable-style glow dark: charcoal, horizon gradient, light beams */
+.t-glow { --bg: #111113; --bg2: #18181B; --panel: #1C1C20; --panel2: #232328; --ink: #F2F2F4; --muted: #9A9AA3; --line: rgba(255,255,255,.09);
+  --accent: #FF6A9E; --accent-ink: #111113; --soft: rgba(255,106,158,.14);
+  --h1: #3F5BFF; --h2: #B05CFF; --h3: #FF5FA2; --h4: #FF8A3D;
+  --shadow: 0 40px 100px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.07);
+  --sans: "Geist", "Helvetica Neue", sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "Geist Mono", ui-monospace, monospace; }
+
+/* ---------------- texture + light ---------------- */
+.grain { position: absolute; inset: -200px; pointer-events: none; z-index: 95; opacity: .06; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0 0.2  0 0 0 0.9 0'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>"); }
+.t-cosmic .grain, .t-glow .grain { mix-blend-mode: screen; opacity: .07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.35 0'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>"); }
+.sky { position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, var(--bg) 44%, #F2DCCB 72%, #D9E4EA 100%); }
+.glow { position: absolute; border-radius: 50%; filter: blur(110px); pointer-events: none; }
+/* Lovable-like horizon: a glowing planet edge at the bottom */
+.horizon { position: absolute; left: -20%; right: -20%; top: 62%; height: 120%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 0%),
+              linear-gradient(180deg, var(--h1) 0%, var(--h2) 14%, var(--h3) 30%, var(--h4) 46%, rgba(255,138,61,0) 70%);
+  filter: blur(40px); opacity: .95; }
+.horizon::before { content: ""; position: absolute; inset: 4% 2% auto 2%; height: 100%; border-radius: 50%; background: var(--bg); filter: blur(30px); }
+.beam { position: absolute; width: 4px; border-radius: 4px; background: linear-gradient(180deg, var(--h1), var(--h3), var(--h4)); box-shadow: 0 0 24px 6px rgba(255,95,162,.45); }
+.iris { background: linear-gradient(100deg, var(--g1, #4C7DFF), var(--g2, #9B6BFF) 35%, var(--g3, #FF6FA8) 65%, var(--g4, #FFB46A)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.shimmer { background: linear-gradient(90deg, var(--muted) 0%, var(--muted) 35%, var(--ink) 50%, var(--muted) 65%, var(--muted) 100%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------------- components ---------------- */
+.card { position: absolute; border-radius: 26px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+.t-cosmic .card, .t-glow .card { -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.media { position: absolute; border-radius: 22px; overflow: hidden; box-shadow: var(--shadow); background: var(--bg2); }
+.media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pill { display: inline-flex; align-items: center; gap: 12px; padding: 14px 24px; border-radius: 999px; background: var(--panel); box-shadow: var(--shadow); font-size: 26px; font-weight: 500; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: var(--panel2); box-shadow: 0 0 0 1px var(--line); font-size: 22px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 72px; padding: 0 34px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 28px; font-weight: 600; white-space: nowrap; }
+.btn.accent { background: var(--accent); color: var(--accent-ink); }
+.kicker { font-family: var(--mono); font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.h-xl { font-size: 128px; font-weight: 500; letter-spacing: -0.055em; line-height: 1; }
+.h-l { font-size: 88px; font-weight: 500; letter-spacing: -0.05em; line-height: 1.02; }
+.h-m { font-size: 56px; font-weight: 500; letter-spacing: -0.045em; line-height: 1.08; }
+.body { font-size: 28px; line-height: 1.45; color: var(--muted); font-weight: 400; }
+
+/* prompt bar */
+.prompt { position: absolute; display: flex; flex-direction: column; gap: 16px; padding: 26px 28px 20px 32px; border-radius: 30px; background: var(--panel); box-shadow: var(--shadow); }
+.prompt .ptext { font-size: 34px; font-weight: 500; min-height: 46px; white-space: nowrap; overflow: hidden; }
+.prompt .prow { display: flex; align-items: center; gap: 12px; }
+.prompt .send { margin-left: auto; width: 64px; height: 64px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+.prompt .send svg { width: 30px; height: 30px; }
+.caret { display: inline-block; width: 3px; height: 40px; margin-left: 3px; vertical-align: -7px; background: var(--accent); }
+
+/* app window */
+.win { position: absolute; border-radius: 22px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+.win .bar { height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.win .bar i { width: 13px; height: 13px; border-radius: 50%; background: var(--line); display: block; }
+.win .url { margin-left: 18px; padding: 6px 16px; border-radius: 10px; background: var(--panel2); font-family: var(--mono); font-size: 16px; color: var(--muted); }
+
+/* phone */
+.phone { position: absolute; width: 400px; height: 840px; border-radius: 64px; background: #0B0B0D; padding: 14px; box-shadow: 0 60px 120px -40px rgba(0,0,0,.6); }
+.phone .screen { position: relative; width: 100%; height: 100%; border-radius: 52px; overflow: hidden; background: var(--panel); }
+.phone .island { position: absolute; left: 50%; top: 14px; width: 120px; height: 34px; margin-left: -60px; border-radius: 20px; background: #0B0B0D; z-index: 20; }
+
+/* toggle */
+.tg { position: relative; width: 84px; height: 48px; border-radius: 999px; background: var(--line); flex: none; }
+.tg i { position: absolute; left: 5px; top: 5px; width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+
+/* cursor (tip at top-left) */
+.cursor { position: absolute; left: 0; top: 0; width: 44px; height: 56px; z-index: 80; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); transform-origin: 4px 4px; }
+
+/* toast */
+.toast { position: absolute; display: flex; align-items: center; gap: 14px; padding: 18px 26px; border-radius: 18px; background: var(--panel); box-shadow: var(--shadow); font-size: 26px; font-weight: 500; white-space: nowrap; }
+
+/* waveform bars */
+.wave { display: flex; align-items: center; gap: 8px; height: 120px; }
+.wave i { display: block; width: 10px; height: 100%; border-radius: 6px; background: var(--accent); transform-origin: 50% 50%; }
+
+/* code */
+.code { font-family: var(--mono); font-size: 22px; line-height: 1.7; color: var(--ink); }
+.code .ln { display: block; white-space: pre; }
+.code .k { color: #C678DD; } .code .s { color: #98C379; } .code .f { color: #61AFEF; } .code .c { color: var(--muted); } .code .n { color: #D19A66; }

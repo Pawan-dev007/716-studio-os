@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=__W__, height=__H__" />
+    <title>__NAME__</title>
+    <script src="assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/film.css" />
+    <script src="assets/kit2.js"></script>
+  </head>
+  <body>
+    <!-- theme on #root: t-clean (Base44 warm off-white) · t-omni (bright white) · t-cosmic (deep navy space) · t-glow (charcoal + horizon arc) -->
+    <div id="root" class="__THEME__" data-composition-id="main" data-start="0" data-duration="__DUR__" data-width="__W__" data-height="__H__">
+
+      <!-- one <section class="scene clip"> per beat block; data-start/duration from KIT.T(n) -->
+      <section id="s1" class="scene clip" data-start="0" data-duration="__DUR__" data-track-index="1">
+        <div class="center"><div class="h1" id="s1-word">__NAME__</div></div>
+      </section>
+
+      <div class="grain clip" id="grain" data-start="0" data-duration="__DUR__" data-track-index="9"></div>
+    </div>
+    <script src="assets/film.js"></script>
+    <script>const tl = window.buildMain(); window.__timelines["main"] = tl; tl.seek(0);</script>
+  </body>
+</html>

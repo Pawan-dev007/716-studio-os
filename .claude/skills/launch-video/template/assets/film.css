@@ -1,0 +1,2 @@
+/* film-specific layout. Absolute positions in px on the 1920x1080 frame; never set CSS transform on GSAP-tweened elements. */
+.h1 { font-size: 150px; font-weight: 500; letter-spacing: -0.035em; color: var(--ink); }

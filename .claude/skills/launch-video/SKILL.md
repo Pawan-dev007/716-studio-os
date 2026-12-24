@@ -148,6 +148,7 @@ Deliver the mp4 and one contact sheet. Say what each beat block shows and name a
 ## 716 Lawn Care films
 Worked example: `reels/one-crew-all-year/` (20 s, tall). Read its `film.js` and `assets/yard.js` first.
 Second example, single service: `reels/put-the-shovel-down/` (snow plowing). `assets/snow.js` has full-screen snow, a branded plow truck and flakes that stay off the text; its `yard.js` is the property in winter, storm by storm.
+Series: `reels/shovel-retired/` ("Shovel, retired", eight 12 s episodes with a recurring cast, covers, tip posts, captions and a content calendar). For more episodes, read its `BRIEF.md` and add to `assets/episodes.js`; don't start a new project.
 - **Shape:** `tall`. Keep anything important between y 200 and y 1600; the apps' buttons cover the rest.
 - **Palette:** `t-clean` recoloured in `film.css`: green `#0d2410`, orange `#d4721a`, yellow `#f5c820`, on warm off-white.
 - **Contact:** (716) 466-9969, 716lawncare.com. Logo: `reels/one-crew-all-year/assets/img/logo.png`.

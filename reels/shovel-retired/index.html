@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>shovel-retired</title>
+    <script src="assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/series.css" />
+    <script src="assets/kit2.js"></script>
+    <script src="assets/ep.js"></script>
+    <script src="assets/set.js"></script>
+    <script src="assets/episodes.js"></script>
+  </head>
+  <body>
+    <div id="root" class="t-clean" data-composition-id="main" data-start="0" data-duration="12" data-width="1080" data-height="1920">
+      <section id="s1" class="scene clip" data-start="0" data-duration="12" data-track-index="1">
+        <canvas id="stage" width="1080" height="1920"></canvas>
+        <div id="ui" class="layer"></div>
+        <div class="abs" id="tag" data-layout-allow-occlusion><b data-layout-allow-occlusion>Shovel, retired</b><i></i><span id="day" data-layout-allow-occlusion></span></div>
+        <div id="caps" class="layer"></div>
+        <div id="end" class="layer">
+          <canvas id="endc" width="1080" height="1920"></canvas>
+          <div class="abs line" id="l1">Put the shovel</div>
+          <div class="abs line serif" id="l2">down.</div>
+          <div class="abs" id="logo"><img id="logoimg" src="assets/img/logo.png" alt="716 Lawn Care" /></div>
+          <div class="abs line" id="free">Snow plowing. Free estimates.</div>
+          <div class="abs" id="tel">(716) 466-9969</div>
+          <div class="abs line" id="url">716lawncare.com</div>
+          <div class="abs line" id="next"></div>
+        </div>
+      </section>
+      <div class="grain clip" id="grain" data-start="0" data-duration="12" data-track-index="9"></div>
+    </div>
+    <script src="assets/engine.js"></script>
+    <script>const tl = window.buildMain(); window.__timelines["main"] = tl; tl.seek(0);</script>
+  </body>
+</html>

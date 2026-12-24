@@ -9,6 +9,9 @@
 6. `cut_back.py` and `paintbody.py walt` colour the body from the front and back views.
 7. `rig.py walt` joins body and head, adds the skeleton and saves `walt.blend`. `pose.py` and `walk.py` are movement tests.
 
+8. `paint_nina.py` does step 4 for Nina.
+9. `close.py out.png 1080 1920 72` renders the closing shot of episode 1: hat, settled snow, falling snow and the street behind him. The street, hat and hair are built in the script. The sky is Poly Haven's `snowy_park_01` (CC0).
+
 The arms had to be cut free from the coat because the sheet shows them hanging down. A sheet with the arms held out will give a cleaner model.
 
 `walt-head.npz` and `walt-body.npz` are the saved shapes, so step 2 doesn't need repeating. TripoSG's own background remover is non-commercial and isn't used. Paths at the top of the scripts point at the session's scratch folder.

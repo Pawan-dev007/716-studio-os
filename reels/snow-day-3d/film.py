@@ -40,15 +40,13 @@ def powder(n, sec, spawn, seed=2, per=90, r=(.004, .011), life=1.3):
 def caption(sh, s, size=.2, y=.60, t=(0, 99), d=None, col='#FFFFFF'):
     """solid text that rides with the camera, d metres away (at the focus distance so it stays sharp)"""
     cam = bpy.context.scene.camera; d = d or cam.data.dof.focus_distance or 4; k = d * 36 / cam.data.lens / 2
-    o = empty('capR', cam, loc=(0, y * k, -d)); A = text('cap', s, size * k, mat('cap' + col, col, .5, emit=col, power=.9), o, .001 * k, .0); B = text('capB', s, size * k, mat('capB', '#0B2E12', .6, emit='#0B2E12', power=.5), o, 0, 0, loc=(0, 0, -.03 * k)); ring = [A, B]
-    for i in range(16): c = ob('capB', B.data, None, o, loc=(math.cos(i * PI / 8) * .02 * k, math.sin(i * PI / 8) * .02 * k - .004 * k, -.03 * k)); ring.append(c)
-    for q in ring: q.visible_shadow = q.visible_diffuse = q.visible_glossy = False
+    o = empty('capR', cam, loc=(0, y * k, -d)); A = text('cap', s, size * k, mat('cap' + col, col, .5, emit=col, power=.9), o, .001 * k, .0); A.visible_shadow = False      # finish.sh grows the dark outline from this shape
     def fr(t0, f): a = back(t0, t[0], t[0] + .35); z = 1 - ease(t0, t[1] - .18, t[1]); q = max(a * z, 0) if t0 >= t[0] else 0; o.scale = (q,) * 3; key(o, f, 'scale')
     sh.bake(fr); return o
 
 def text_layer(name, a):
     """captions on their own transparent layer, always full size, so they stay razor sharp"""
-    reset(); sc = setup(spp=24, fps=FPS); sc.render.film_transparent = True; sc.cycles.use_denoising = False; sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.render.image_settings.color_mode = 'RGBA'; camera((0, -10, 0), (0, 0, 0), 50); sh = Shot(name); sh.sec = SHOTS[name]
+    reset(); sc = setup(spp=32, fps=FPS); sc.cycles.use_adaptive_sampling = False; sc.render.film_transparent = True; sc.cycles.use_denoising = False; sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'; sc.render.image_settings.color_mode = 'RGBA'; camera((0, -10, 0), (0, 0, 0), 50); sh = Shot(name); sh.sec = SHOTS[name]
     for c in CAPS.get(name, []): caption(sh, *c, d=4)
     return sh, sc
 

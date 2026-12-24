@@ -6,11 +6,18 @@ import os, re
 S = dict(re.findall(r"(s\d)=([\d.]+)", next(l for l in open('film.py') if l.startswith('SHOTS')))); k = 0; blank = None
 from PIL import Image
 Image.new('RGBA', (1080, 1920), (0, 0, 0, 0)).save('renders/seq/blank.png')
+import numpy as np
+from PIL import ImageFilter
+def outlined(src, dst, r=9):
+    im = np.asarray(Image.open(src).convert('RGBA')).astype('f') / 255; c = np.clip((im[..., 0] * im[..., 3] - .08) / .80, 0, 1); soft = Image.fromarray((c * 255).astype('u1')).filter(ImageFilter.GaussianBlur(r))
+    g = np.clip((np.asarray(soft).astype('f') / 255 - .045) * 14, 0, 1); a = np.maximum(c, g); w = (c / np.maximum(a, 1e-4))[..., None]; rgb = w * np.array([1, 1, 1]) + (1 - w) * np.array([.043, .18, .07]); Image.fromarray((np.dstack([rgb, a]) * 255).round().astype('u1'), 'RGBA').save(dst)
+os.makedirs('renders/text2', exist_ok=True)
+for n in os.listdir('renders/text'): outlined('renders/text/' + n, 'renders/text2/' + n)
 for s, d in S.items():
     n = round(float(d) * 24); T = sorted(int(f[5:9]) for f in os.listdir('renders/text') if f.startswith(f't_{s}_'))
     for f in range(n):
         p = f'../frames/{s}_{f:04d}.png'; assert os.path.exists('renders/seq/' + p), p; os.symlink(p, f'renders/seq/f_{k:04d}.png')
-        past = [t for t in T if t <= f]; q = f'../text/t_{s}_{past[-1]:04d}.png' if past else 'blank.png'; os.symlink(q, f'renders/seq/t_{k:04d}.png'); k += 1
+        past = [t for t in T if t <= f]; q = f'../text2/t_{s}_{past[-1]:04d}.png' if past else 'blank.png'; os.symlink(q, f'renders/seq/t_{k:04d}.png'); k += 1
 print(k, 'frames', k / 24, 's')
 PY
 "$BL" sound.py $R/raw.wav

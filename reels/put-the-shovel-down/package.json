@@ -1,0 +1,2 @@
+{"name": "put-the-shovel-down", "private": true, "type": "module",
+ "scripts": {"check": "npx --yes hyperframes@0.8.152 check", "render": "npx --yes hyperframes@0.8.152 render"}}

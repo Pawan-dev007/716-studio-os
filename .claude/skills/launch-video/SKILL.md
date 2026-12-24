@@ -111,7 +111,7 @@ Write `cues.json`:
 ```json
 {"drop": 4.76, "stop": null, "cues": [{"t": 1.23, "s": "click", "g": -6}, ...]}
 ```
-- **Cue types:** `whoosh whoosh_fast whoosh_airy whoosh_heavy passby pop click click_soft key typing_start typing_end ping chime sparkle impact impact_soft riser_peak glitch notification swipe`.
+- **Cue types:** `whoosh whoosh_fast whoosh_airy whoosh_heavy passby pop click click_soft key typing_start typing_end ping chime sparkle impact impact_soft riser_peak glitch notification swipe scrape clang`.
 - **Where cues go:**
   - a whoosh on every scene cut
   - a click on every button press
@@ -131,7 +131,7 @@ This runs `check`, then renders at 60 fps (`-q looks`) to `renders/silent.mp4`. 
 - the mapped UI SFX (made in code by `scripts/sound/make_sfx.py`, so there is nothing to license), with sub accents on cuts
 - mastering to −14 LUFS / −1.5 dBTP, then a mux onto the video
 
-Bed moods: `bright` (cosmic/product), `dark` (glow/dev tools), `warm` (clean/lifestyle), `pulse` (fintech), `airy` (calm close). Rendering takes a few minutes, so run `ship.sh` in the background.
+Bed moods: `bright` (cosmic/product), `dark` (glow/dev tools), `warm` (clean/lifestyle), `pulse` (fintech), `airy` (calm close). Rendering takes a few minutes, so run `ship.sh` in the background; `WORKERS=4` splits the frames across four browsers (safe when every frame depends only on its time).
 
 Deliver the mp4 and one contact sheet. Say what each beat block shows and name any weak spots honestly.
 
@@ -147,11 +147,13 @@ Deliver the mp4 and one contact sheet. Say what each beat block shows and name a
 
 ## 716 Lawn Care films
 Worked example: `reels/one-crew-all-year/` (20 s, tall). Read its `film.js` and `assets/yard.js` first.
+Second example, single service: `reels/put-the-shovel-down/` (snow plowing). `assets/snow.js` has full-screen snow, a branded plow truck and flakes that stay off the text; its `yard.js` is the property in winter, storm by storm.
 - **Shape:** `tall`. Keep anything important between y 200 and y 1600; the apps' buttons cover the rest.
 - **Palette:** `t-clean` recoloured in `film.css`: green `#0d2410`, orange `#d4721a`, yellow `#f5c820`, on warm off-white.
 - **Contact:** (716) 466-9969, 716lawncare.com. Logo: `reels/one-crew-all-year/assets/img/logo.png`.
+- **See-through canvases over text** trip the check's `text_occluded`. Look at the frames first; if the text reads, add `data-layout-allow-occlusion` to those text elements.
 - **The product is a service**, so the UI shows the job: reminders, a search bar, a map of the property, the plan card. `yard.js` draws a property that changes with the season and can be reused for single-service films.
-- **Claims:** use only offers and services 716 has published. Check that an offer is still running. No invented ratings, response times, prices or customer counts, and no customer names or addresses.
+- **Claims:** use only offers and services 716 has published. Check that an offer is still running. Label weather or property screens so they can't be read as a real forecast or a real job. No invented ratings, response times, prices or customer counts, and no customer names or addresses.
 
 ## Music from Epidemic Sound
 For a music bed or a track to cut to, prefer the `epidemic-music` skill (Epidemic Sound API: search by mood, genre or BPM, MP3 and stems, real beat timestamps via `es_music.py beats`). It needs the user's own API key; if none is set up, ask them. Free API keys are prototype-only, so check the licence before delivery.

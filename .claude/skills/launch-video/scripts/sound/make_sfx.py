@@ -34,10 +34,20 @@ def click(seed, f, d=.05, body=.6):
 def boom(seed, d, f0, f1, dec, grit=.25):
     r = np.random.default_rng(seed); t = T(d); f = f1 + (f0 - f1) * np.exp(-t * 26); b = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * dec)
     return st(np.tanh(1.7 * b) + grit * lp(r.standard_normal(len(t)), 900) * np.exp(-t * 30))
+def scrape(seed, d):
+    """steel blade on asphalt: a low grind with a gritty, juddering edge"""
+    r = np.random.default_rng(seed); t = T(d); u = np.linspace(0, 1, len(t)); out = []
+    j = .62 + .38 * lp(np.sign(np.sin(2 * np.pi * np.cumsum(21 + 5 * np.sin(2 * np.pi * 1.7 * t)) / SR)), 60)
+    for _ in range(2):
+        n = r.standard_normal(len(t)); low = lp(hp(n, 70), 260, 3) * 3.2; mid = hp(lp(n, 1900, 3), 520) * .8 * j; out.append(low + mid)
+    return np.stack(out, 1) * (np.minimum(1, u / .08) * np.clip((1 - u) / .35, 0, 1) ** 1.3)[:, None]
+def clang(d=.8):
+    return tone(d, [(523, .8), (1187, .7), (1863, .45), (2790, .28), (4120, .12)], 11) + boom(8, d, 160, 70, 14, .5) * .7
 def riser(seed, d):
     r = np.random.default_rng(seed); x = soft(sweep(r, d, lambda u: 250 * (22 ** u), 1.6), 4200); u = np.linspace(0, 1, len(x)); t = T(d)[:len(x)]
     s = np.sin(2 * np.pi * np.cumsum(110 * 4 ** u) / SR) * .25; return (x / np.abs(x).max() + s[:, None]) * (u ** 2.4)[:, None]
 if __name__ == "__main__":
+    save("scrape", scrape(81, 1.75)); save("clang", clang())
     for k in (1, 2, 3):
         save("sh_whoosh_fast", whoosh(10 + k, .42 + .03 * k, 350, 4200 + 400 * k, .45), k)
         save("sh_whoosh_airy", whoosh(20 + k, .95 + .08 * k, 700, 5600 - 300 * k, .48, .8), k)

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>put-the-shovel-down</title>
+    <script src="assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/film.css" />
+    <script src="assets/kit2.js"></script>
+    <script src="assets/yard.js"></script>
+    <script src="assets/snow.js"></script>
+  </head>
+  <body>
+    <div id="root" class="t-clean" data-composition-id="main" data-start="0" data-duration="20" data-width="1080" data-height="1920">
+      <section id="s1" class="scene clip" data-start="0" data-duration="20" data-track-index="1">
+        <!-- night -->
+        <div id="night" class="layer">
+          <div class="abs hook" id="h1" data-layout-allow-occlusion>Snowed in.</div>
+          <div class="abs hook" id="h2" data-layout-allow-occlusion>Again.</div>
+          <div class="abs hook" id="h3" data-layout-allow-occlusion>Or don’t.</div>
+          <div class="abs" id="wx" data-layout-allow-occlusion>
+            <div class="abs" id="wplace" data-layout-allow-occlusion>Your driveway</div><div class="abs" id="wwhen" data-layout-allow-occlusion>Overnight</div>
+            <div class="abs" id="wn" data-layout-allow-occlusion><b id="wnum" data-layout-allow-occlusion>0</b><span data-layout-allow-occlusion>in</span></div>
+            <div class="abs" id="bars" data-layout-allow-occlusion></div>
+          </div>
+        </div>
+        <!-- cleared driveway, full screen -->
+        <div id="big" class="layer"><canvas id="asph" width="1080" height="1920"></canvas>
+          <div class="abs sign" id="d1" data-layout-allow-occlusion>Driveway?</div><div class="abs sign" id="d2" data-layout-allow-occlusion>Done.</div>
+        </div>
+        <div class="abs" id="rem"><i></i><div><b>Shovel the driveway</b><span>Now</span></div></div>
+        <canvas id="snow" width="1080" height="1920"></canvas>
+        <div class="abs" id="btn"><span id="btnt">Get it plowed</span></div>
+
+        <!-- the property, storm after storm -->
+        <canvas id="yard" width="1080" height="1920"></canvas>
+        <div class="abs" id="panel">
+          <div class="abs" id="pt">Storm after storm.</div>
+          <div class="abs row" id="r0"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i><b>First one</b><span id="n0">14 in</span></div>
+          <div class="abs row" id="r1"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i><b>Next one</b><span id="n1">0 in</span></div>
+          <div class="abs row" id="r2"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></i><b>The one after that</b><span id="n2">0 in</span></div>
+        </div>
+        <canvas id="snow2" width="1080" height="1920"></canvas>
+
+        <!-- close -->
+        <div id="close" class="layer">
+          <div class="abs line" id="l1">Put the shovel</div>
+          <div class="abs line serif" id="l2">down.</div>
+          <div class="abs" id="shovel"><svg viewBox="0 0 260 760" width="260" height="760">
+            <defs><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#E2B77C" /><stop offset=".5" stop-color="#C98F4E" /><stop offset="1" stop-color="#9A6328" /></linearGradient><linearGradient id="bd" x1="0" x2="1"><stop offset="0" stop-color="#F29A44" /><stop offset=".55" stop-color="#D4721A" /><stop offset="1" stop-color="#A4530C" /></linearGradient></defs>
+            <path d="M78 26h104q16 0 13 16l-14 44q-4 14-18 14h-66q-14 0-18-14L65 42q-3-16 13-16zm22 24q-8 0-6 8l6 16q2 6 8 6h44q6 0 8-6l6-16q2-8-6-8z" fill="#22302A" fill-rule="evenodd" />
+            <rect x="117" y="96" width="26" height="440" rx="10" fill="url(#wd)" /><rect x="110" y="500" width="40" height="70" rx="10" fill="#22302A" />
+            <path d="M34 560q0-18 18-18h156q18 0 18 18v150q0 34-96 40-96-6-96-40z" fill="url(#bd)" /><path d="M74 566v148M130 566v158M186 566v148" stroke="#8A440A" stroke-opacity=".45" stroke-width="7" stroke-linecap="round" fill="none" /><path d="M40 712q0 34 90 38 90-4 90-38l0-10q-20 24-90 26-70-2-90-26z" fill="#DDE3E6" />
+          </svg></div>
+          <canvas class="abs" id="mound" width="460" height="200"></canvas>
+          <div class="abs" id="logo"><img id="logoimg" src="assets/img/logo.png" alt="716 Lawn Care" /></div>
+          <div class="abs" id="free">Request a free estimate</div>
+          <div class="abs" id="tel">(716) 466-9969</div>
+          <div class="abs" id="url">716lawncare.com</div>
+        </div>
+        <div class="abs" id="tap"></div>
+      </section>
+      <div class="grain clip" id="grain" data-start="0" data-duration="20" data-track-index="9"></div>
+    </div>
+    <script src="assets/film.js"></script>
+    <script>const tl = window.buildMain(); window.__timelines["main"] = tl; tl.seek(0);</script>
+  </body>
+</html>

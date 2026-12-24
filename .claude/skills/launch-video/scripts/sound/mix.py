@@ -29,7 +29,7 @@ MAP = {  # cue -> (sample, default dB, anchor, extra)
     "chime": ("chime", -11, "onset", {}), "sparkle": ("sparkle", -12, "onset", {}), "impact": ("impact-bass-2", -4, "onset", {}),
     "impact_soft": ("impact-bass-1", -9, "onset", {}), "riser_peak": ("sh_riser", -11, "peak", {}),
     "glitch": ("glitch-1", -14, "onset", {"maxdur": 0.25}), "notification": ("notification", -12, "onset", {}),
-    "swipe": ("whoosh-short", -13, "onset", {}),
+    "swipe": ("whoosh-short", -13, "onset", {}), "scrape": ("scrape", -12, "onset", {}), "clang": ("clang", -12, "onset", {}),
 }
 ap = argparse.ArgumentParser(); ap.add_argument("proj"); ap.add_argument("--bed", default="bright")
 ap.add_argument("--out"); ap.add_argument("--bpm", type=float, default=126)

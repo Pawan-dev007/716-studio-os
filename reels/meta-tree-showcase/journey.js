@@ -14,7 +14,7 @@ exports.FPS = 60;
 exports.DUR = 44;
 exports.START = 0.95;            // the page starts just before the wipe opens
 exports.WIPE = [1.0, 1.75];
-exports.COVER = 3.4;
+exports.COVER = 4.25;
 exports.device = {
   desktop: { viewport: { width: 1200, height: 675 }, scale: 1960 / 1200, mobile: false, scroll: [
     [4.4, 6.4, [el('2b0524c'), 0, -0.02], 'inout'],          // who we are

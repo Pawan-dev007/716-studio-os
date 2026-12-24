@@ -1,6 +1,6 @@
 # Walt's Stop
 
-A story in 8 episodes for 716 Lawn Care. Vertical, 20 to 25 seconds each, realistic 3D made in Blender.
+A story in 8 episodes for 716 Lawn Care. Vertical, 20 to 25 seconds each, feature-film style 3D animated in Blender.
 
 ## The story in one paragraph
 
@@ -8,8 +8,8 @@ Walt drove a city bus in Buffalo for thirty-one winters. He's retired now, and t
 
 ## Who's in it
 
-- **Walt, 64.** Gray beard, canvas work coat, plaid scarf, old bus driver's cap on a hook by the door. Dry sense of humor. He tells the story.
-- **Nina, early 30s.** Drives the 716 plow truck. Green work jacket. A small yellow knit hat hangs from her mirror.
+- **Walt, 64.** Tall and lean, big ears, short gray beard, tan canvas work coat, navy knit hat. His old bus driver's cap hangs on a hook by the door. Dry sense of humor. He tells the story. Design: `design/walt-sheet.png`.
+- **Nina, early 30s.** Drives the 716 plow truck. Wavy dark hair, green work jacket with orange bands. Design: `design/nina-sheet.png`. A small yellow knit hat hangs from her mirror.
 - **The girl in the yellow hat, about 8.** Seen from behind or far away, in the flashback. She is Nina.
 
 ## Things that keep coming back
@@ -20,7 +20,7 @@ Walt drove a city bus in Buffalo for thirty-one winters. He's retired now, and t
 
 ## How it should look and sound
 
-Real people with real proportions, real skin and fabric, heavy wet snow, breath in the air. Handheld-style camera, long lens, natural light: blue before dawn, orange from street lamps. No cartoon eyes and no talking shovel. Walt's mouth stays closed or in shadow, because the voice is his thoughts. Quiet piano, wind, engine, boots on snow.
+Feature-film 3D, as in `design/episode-1-scene.png`: slightly stylized faces, real fabric and hair, heavy snow, breath in the air, low warm sun, soft background. Before dawn it turns blue with orange street lamps. No talking shovel. Walt's mouth stays closed or in shadow, because the voice is his thoughts. Quiet piano, wind, engine, boots on snow.
 
 Every episode ends on a 2 second card: **716 Lawn Care. Snow plowing. (716) 466-9969.**
 

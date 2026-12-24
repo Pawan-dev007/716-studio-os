@@ -18,6 +18,13 @@ function clock() {
   window.cancelAnimationFrame = (i) => { rafs.delete(i); };
   /* 3D is slow to draw without a graphics card: leave it out for frames nobody will shoot */
   for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) if (C) for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const g = C.prototype[k]; if (g) C.prototype[k] = function (...x) { if (!window.__skip3d) return g.apply(this, x); }; }
+  /* background videos follow the page clock too: play() only notes that it is running, and each shot seeks to the right moment */
+  const M = HTMLVideoElement.prototype, stop = HTMLMediaElement.prototype.pause;
+  M.play = function () { if (!this.__on) { this.__on = true; stop.call(this); if (this.readyState < 2) { this.preload = 'auto'; this.load(); } } return Promise.resolve(); };
+  M.pause = function () { this.__on = false; stop.call(this); };
+  const videos = (dt) => Promise.all([...document.querySelectorAll('video')].filter((v) => v.__on).map((v) => {
+    v.__t = (v.__t || 0) + dt / 1000; const b = v.getBoundingClientRect(); if (window.__skip3d || !v.duration || b.bottom < 0 || b.top > innerHeight) return;
+    return new Promise((ok) => { v.addEventListener('seeked', ok, { once: true }); v.currentTime = v.__t % v.duration + .001; }); }));
   const seen = new WeakSet();
   const css = (dt) => document.getAnimations().forEach((an) => {
     if (!(an.timeline instanceof DocumentTimeline) || !an.effect) return;   // scroll-linked ones follow the page by themselves
@@ -31,11 +38,11 @@ function clock() {
     now += dt;
     [...timers].sort((p, q) => p[1].at - q[1].at).forEach(([i, t]) => { if (t.at <= now && timers.has(i)) { if (t.every) t.at += t.every; else timers.delete(i); t.f(...t.x); } });
     const q = rafs; rafs = new Map(); q.forEach((f) => f(now));
-    css(dt);
+    css(dt); await videos(dt);
     await new Promise((r) => real.raf(r)); css(0);      // catch transitions this frame started, at their first frame
   };
 }
-const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
+const ease = { out: (t) => 1 - (1 - t) ** 3, late: (t) => Math.pow(ease.soft(t), 1.7),
   inout: (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
   soft: (t) => { const k = .16, m = 1 / (1 - k); return t < k ? m * t * t / (2 * k) : t > 1 - k ? 1 - m * (1 - t) ** 2 / (2 * k) : m * (t - k / 2); } };
 
@@ -44,6 +51,10 @@ const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
   const ctx = await br.newContext({ viewport: D.viewport, deviceScaleFactor: D.scale, isMobile: D.mobile, hasTouch: D.mobile });
   const p = await ctx.newPage(); p.on('pageerror', (e) => console.log('pageerror', e.message));
   await p.route('**/*', (r) => (r.request().method() === 'GET' ? r.continue() : r.abort()));   // look, never send
+  /* J.VIDEOS: make.sh keeps a copy of each in which every frame can be jumped to, served here in ranges */
+  if (J.VIDEOS) await p.route('**/*.mp4*', (r) => { const f = path.join(process.env.VDIR, path.basename(new URL(r.request().url()).pathname)), n = fs.statSync(f).size, m = /bytes=(\d+)-(\d*)/.exec(r.request().headers().range || 'bytes=0-');
+    const s = +m[1], e = m[2] ? +m[2] : n - 1, body = Buffer.alloc(e - s + 1), h = fs.openSync(f); fs.readSync(h, body, 0, body.length, s); fs.closeSync(h);
+    return r.fulfill({ status: 206, body, headers: { 'content-type': 'video/mp4', 'accept-ranges': 'bytes', 'content-range': `bytes ${s}-${e}/${n}` } }); });
   await p.addInitScript(clock); await p.goto(url); 
   /* some apps only draw after a few ticks: give them tiny ticks until the page and its photos are there */
   const pump = async (n, dt = 0) => { for (let i = 0; i < n; i++) { await p.evaluate((d) => window.__step(d), dt); await p.waitForTimeout(20); } };
@@ -51,6 +62,7 @@ const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
   if (!(await p.$(J.READY))) throw Error('page never showed ' + J.READY);
   await p.evaluate(async () => { const im = [...document.images]; im.forEach((i) => { i.loading = 'eager'; i.decoding = 'sync'; }); await document.fonts.ready; await Promise.all(im.map((i) => i.decode().catch(() => {}))); });
   await pump(20);
+  await p.waitForFunction(() => [...document.querySelectorAll('video')].every((v) => !v.__on || v.readyState >= 3), null, { polling: 50 });
   /* J.FRAME = { sel, ready }: an embedded form. Wait until it is there and has stopped changing height */
   let form = null;
   if (J.FRAME) { const h = await p.waitForSelector(J.FRAME.sel, { state: 'attached' }); form = await h.contentFrame(); await form.waitForSelector(J.FRAME.ready, { timeout: 40000 });
@@ -72,6 +84,9 @@ const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
     if (k) { if (!seg || seg.k !== k) { seg = { k, y0: await p.evaluate(() => scrollY), y1: await top(...k[2]) }; log.push([k[2][0], Math.round(seg.y0), Math.round(seg.y1)]); }
       sy = y = seg.y0 + (seg.y1 - seg.y0) * ease[k[3]]((t - k[0]) / (k[1] - k[0])); }
     else if (seg) { sy = seg.y1; seg = null; }
+    /* D.swipe = [from, to, box, pixels, ease]: a finger pushing a row sideways */
+    for (const w of D.swipe || []) if (t >= w[0] && t < w[1] + 1 / FPS) { if (w.x0 == null) w.x0 = await p.evaluate((s) => document.querySelector(s).scrollLeft, w[2]);
+      await p.evaluate(([s, x]) => { document.querySelector(s).scrollLeft = x; }, [w[2], w.x0 + w[3] * ease[w[4]](Math.min(1, (t - w[0]) / (w[1] - w[0])))]); }
     /* pointer: glides in over the last 0.7 s before it is due, along a slight arc */
     const act = acts.find((x) => !x.done && t >= x.at - (dev === 'mobile' ? .02 : .7));
     if (act) {

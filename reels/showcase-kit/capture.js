@@ -5,6 +5,7 @@ const [, , dev, out, a = 0, b = J.FPS * J.DUR, every = 1, url = process.env.SITE
 const D = J.device[dev], FPS = J.FPS, N = J.FPS * J.DUR; fs.mkdirSync(out, { recursive: true });
 
 function clock() {
+  if (window !== window.top) return;   // embedded pages (a form from another service) keep real time
   const real = { raf: requestAnimationFrame.bind(window) };
   let seed = 716; Math.random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };   // the same dice for every worker
   const T0 = 1767225600000; let now = 0, id = 1; const timers = new Map(); let rafs = new Map();
@@ -50,11 +51,16 @@ const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
   if (!(await p.$(J.READY))) throw Error('page never showed ' + J.READY);
   await p.evaluate(async () => { const im = [...document.images]; im.forEach((i) => { i.loading = 'eager'; i.decoding = 'sync'; }); await document.fonts.ready; await Promise.all(im.map((i) => i.decode().catch(() => {}))); });
   await pump(20);
+  /* J.FRAME = { sel, ready }: an embedded form. Wait until it is there and has stopped changing height */
+  let form = null;
+  if (J.FRAME) { const h = await p.waitForSelector(J.FRAME.sel, { state: 'attached' }); form = await h.contentFrame(); await form.waitForSelector(J.FRAME.ready, { timeout: 40000 });
+    for (let i = 0, same = 0, was = 0; i < 400 && same < 60; i++) { await pump(1); const n = await h.evaluate((e) => e.offsetHeight); same = n === was ? same + 1 : 0; was = n; } }
   if (J.PREP) await p.evaluate(J.PREP);
   const top = (sel, al, n = 0) => p.evaluate(([sel, al, n]) => { const e = document.querySelector(sel); if (!e) throw Error('no ' + sel);
     let t = 0, o = e; while (o) { t += o.offsetTop; o = o.offsetParent; }        // layout position: ignores transforms and sticky
     const y = al ? t + e.offsetHeight - innerHeight : t; return Math.max(0, Math.min(y + n * innerHeight, document.documentElement.scrollHeight - innerHeight)); }, [sel, al, n]);
-  const spot = ([sel, fx, fy]) => p.evaluate(([sel, fx, fy]) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy, r.width, r.height]; }, [sel, fx, fy]);
+  const spot = async ([sel, fx, fy], inForm) => { if (!inForm) return spotIn(p, [sel, fx, fy]); const [ox, oy] = await spotIn(p, [J.FRAME.sel, 0, 0]), q = await spotIn(form, [sel, fx, fy]); return [q[0] + ox, q[1] + oy, q[2], q[3]]; };
+  const spotIn = (w, [sel, fx, fy]) => w.evaluate(([sel, fx, fy]) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width * fx, r.top + r.height * fy, r.width, r.height]; }, [sel, fx, fy]);
   for (let i = 0; i < -J.START * FPS; i++) await p.evaluate((d) => window.__step(d), 1000 / FPS);   // a page clock that starts early
   let y = 0, seg = null, cur = [D.viewport.width * .82, D.viewport.height * .8], typing = null, mv = null; const track = [], log = [];
   const acts = J.pointer.filter((x) => !x.only || x.only === dev).map((x) => ({ ...x }));
@@ -70,11 +76,11 @@ const ease = { late: (t) => Math.pow(ease.soft(t), 1.7),
     const act = acts.find((x) => !x.done && t >= x.at - (dev === 'mobile' ? .02 : .7));
     if (act) {
       if (!mv || mv.act !== act) mv = { act, from: cur, t0: t };
-      const [tx, ty, w, h] = await spot(act.to), q = Math.min(1, (t - mv.t0) / Math.max(.01, act.at - mv.t0)), e = ease.inout(q);
+      const [tx, ty, w, h] = await spot(act.to, act.form), q = Math.min(1, (t - mv.t0) / Math.max(.01, act.at - mv.t0)), e = ease.inout(q);
       const arc = Math.sin(Math.PI * e) * 14; if (!act.hit) cur = [mv.from[0] + (tx - mv.from[0]) * e, mv.from[1] + (ty - mv.from[1]) * e - arc];
       if (act.tap && t >= act.tap && !act.hit) { act.hit = true; log.push([t.toFixed(2), 'tap', act.to[0], Math.round(cur[0]), Math.round(cur[1]), Math.round(w), Math.round(h)]);
-        const ok = await p.evaluate(([x, y, s]) => { const e = document.elementFromPoint(x, y); return !!e && (!!e.closest(s) || !!e.querySelector(s)); }, [...cur, act.to[0]]); if (!ok) log.push(['MISSED', act.to[0]]);
-        { if (act.type) { await p.focus(act.to[0]); typing = { s: act.type, i: 0, t: t + .18, cps: act.cps }; }
+        const ok = await p.evaluate(([x, y, s]) => { const e = document.elementFromPoint(x, y); return !!e && (!!e.closest(s) || !!e.querySelector(s)); }, [...cur, act.form ? J.FRAME.sel : act.to[0]]); if (!ok) log.push(['MISSED', act.to[0]]);
+        { if (act.type) { await (act.form ? form : p).evaluate((s) => document.querySelector(s).focus({ preventScroll: true }), act.to[0]); typing = { s: act.type, i: 0, t: t + .18, cps: act.cps }; }
           else { await p.evaluate((s) => { const e = document.querySelector(s); if (e.type === 'submit') e.focus({ preventScroll: true }); e.click(); }, act.to[0]); } } }
       if (t >= (act.tap ? act.tap + .12 : act.at)) act.done = true;
     }

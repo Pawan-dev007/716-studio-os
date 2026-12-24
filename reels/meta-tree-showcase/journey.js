@@ -7,7 +7,9 @@ const el = (id) => '.elementor-element-' + id;
 /* the estimate form comes from another service, inside a frame */
 exports.FRAME = { sel: '.mts-ghl-form iframe', ready: 'input[name=email]' };
 /* runs in the page once it has loaded: gives the questions a handle, and shows the footer's heart as text, as a visitor's browser does */
-exports.PREP = () => { document.querySelectorAll('.e-n-accordion-item-title').forEach((b, i) => { b.dataset.q = i; }); document.querySelectorAll('img.emoji').forEach((i) => i.replaceWith(i.alt)); };
+exports.PREP = () => { document.querySelectorAll('.e-n-accordion-item-title').forEach((b, i) => { b.dataset.q = i; }); 
+  document.querySelectorAll('img.emoji').forEach((i) => { const p = i.parentElement, a = i.alt; p.classList.add('wp-exclude-emoji'); p.textContent = a; });
+  document.head.insertAdjacentHTML('beforeend', '<style>img.emoji{display:none!important}</style>'); };
 exports.FPS = 60;
 exports.DUR = 44;
 exports.START = 0.95;            // the page starts just before the wipe opens

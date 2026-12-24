@@ -137,7 +137,8 @@ Every episode ends on a 2 second card: **716 Lawn Care. Snow plowing. (716) 466-
 
 ---
 
-## Check before we record
+## Decided
 
-1. Nina is made up. If a real crew member wants to be in it, we can use their name.
-2. Episode 5 has the truck out before dawn. Does 716 plow that early?
+- Walt and Nina's designs are approved. Nina is a made-up character.
+- The truck works before dawn, as plow crews usually do when it snows overnight.
+- Walt's voice is reading B, the warm one (`voice/walt-B-warm.mp3`). It's a test read. The final read has to be recorded on a paid ElevenLabs plan, because audio made on the free plan can't be used in ads.

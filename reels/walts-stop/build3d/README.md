@@ -6,4 +6,9 @@
 4. `paint.py` puts the approved art on the front of Walt's head and paints the sides and back.
 5. `show.py mesh.ply art.png colours.npz out.png` adds hair and beard in Blender and renders four views.
 
-`walt-head.npz` is Walt's saved head shape, so step 2 doesn't need repeating. TripoSG's own background remover is non-commercial and isn't used. Paths at the top of the scripts point at the session's scratch folder.
+6. `cut_back.py` and `paintbody.py walt` colour the body from the front and back views.
+7. `rig.py walt` joins body and head, adds the skeleton and saves `walt.blend`. `pose.py` and `walk.py` are movement tests.
+
+The arms had to be cut free from the coat because the sheet shows them hanging down. A sheet with the arms held out will give a cleaner model.
+
+`walt-head.npz` and `walt-body.npz` are the saved shapes, so step 2 doesn't need repeating. TripoSG's own background remover is non-commercial and isn't used. Paths at the top of the scripts point at the session's scratch folder.

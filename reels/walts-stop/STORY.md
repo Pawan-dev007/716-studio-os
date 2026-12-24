@@ -141,4 +141,5 @@ Every episode ends on a 2 second card: **716 Lawn Care. Snow plowing. (716) 466-
 
 - Walt and Nina's designs are approved. Nina is a made-up character.
 - The truck works before dawn, as plow crews usually do when it snows overnight.
-- Walt's voice is reading B, the warm one (`voice/walt-B-warm.mp3`). It's a test read. The final read has to be recorded on a paid ElevenLabs plan, because audio made on the free plan can't be used in ads.
+- Walt's voice is reading B, the warm one (`voice/walt-B-warm.mp3`).
+- We stay on the free ElevenLabs plan, because these films are for non-commercial use. ElevenLabs asks for credit when free-plan work is shared: put "elevenlabs.io" in the post title. Before using an episode as an ad, remake the voice and character art on a paid plan.

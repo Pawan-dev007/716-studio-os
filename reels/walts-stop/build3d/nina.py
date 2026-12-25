@@ -1,0 +1,9 @@
+# nina.py : Nina's head and shoulders, for sitting behind the wheel. turn() twists the head on the neck
+from yard import *
+class Nina:
+    def __init__(s,ratio=None):
+        bpy.ops.wm.ply_import(filepath=D+'nina-head.ply'); o=bpy.context.object; o.name='Nina'; me=o.data; d=np.load(D+'nina-head-c.npz'); n=len(me.vertices); c=np.empty(n*3,'f'); me.vertices.foreach_get('co',c); c=c.reshape(-1,3); s.p=np.c_[c[:,0],-c[:,2],c[:,1]].astype('f'); s.o=o; li=np.empty(len(me.loops),'i'); me.loops.foreach_get('vertex_index',li); me.uv_layers.new(name='front').data.foreach_set('uv',np.stack([d['u'],d['v']],1)[li].astype('f').ravel())
+        lin=lambda c:np.where(c<=.04045,c/12.92,((np.clip(c,0,1)+.055)/1.055)**2.4); me.attributes.new('fill','FLOAT_COLOR','POINT').data.foreach_set('color',np.c_[lin(d['c']),np.ones(n)].astype('f').ravel()); me.attributes.new('w','FLOAT','POINT').data.foreach_set('value',d['ok'].astype('f')); me.shade_smooth()
+        m=bpy.data.materials.new('nina'); N,b=pr(m); L=N.links.new; a=N.nodes.new('ShaderNodeAttribute'); a.attribute_name='fill'; w=N.nodes.new('ShaderNodeAttribute'); w.attribute_name='w'; t=N.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(D+'nina-head.png'); u=N.nodes.new('ShaderNodeUVMap'); u.uv_map='front'; L(u.outputs[0],t.inputs[0]); x=N.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; L(w.outputs['Fac'],x.inputs[0]); L(a.outputs['Color'],x.inputs[6]); L(t.outputs[0],x.inputs[7]); L(x.outputs[2],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.55; b.inputs['Subsurface Weight'].default_value=.1; b.inputs['Subsurface Scale'].default_value=.02; me.materials.append(m); s.turn(0)
+    def turn(s,yaw,nod=0,body=0):
+        k=smooth(-.45,-.05,s.p[:,2]); a=np.radians(body+(yaw-body)*k); x,y=s.p[:,0],s.p[:,1]+.05; q=np.stack([x*np.cos(a)-y*np.sin(a),x*np.sin(a)+y*np.cos(a)-.05,s.p[:,2]],1); s.o.data.vertices.foreach_set('co',q.astype('f').ravel()); s.o.data.update()

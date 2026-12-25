@@ -106,7 +106,7 @@ def shovel():
     nx,ny=14,10; vs=[]
     for j in range(ny+1):
         for i in range(nx+1): u=i/nx*2-1; w=j/ny; vs.append((u*.235*(1-.08*(1-w)),1.02+w*.36,.012+.055*abs(u)**3+.075*(1-w)**2.5-.02*w))
-    q=mesh('blade',vs,[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)],bl,True); t=q.modifiers.new('s','SOLIDIFY'); t.thickness=.006; P.append(q); E=bpy.data.objects.new('shovel',None); sc.collection.objects.link(E)
+    q=mesh('blade',vs,[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)],bl,True); t=q.modifiers.new('s','SOLIDIFY'); t.thickness=.006; P.append(q); bpy.ops.mesh.primitive_cone_add(vertices=24,radius1=.024,radius2=.034,depth=.20,location=(0,1.06,.030),rotation=(-math.pi/2-.42*-1,0,0)); nk=bpy.context.object; nk.scale=(1,.75,1); nk.data.materials.append(bl); nk.data.shade_smooth(); P.append(nk); E=bpy.data.objects.new('shovel',None); sc.collection.objects.link(E)
     for q in P: q.parent=E
     load=mesh('load',[((i/16*2-1)*.21,1.05+j/12*.30,.03+.115*max(0,(1-abs(i/16*2-1)**2.6)*(1-abs(j/12*2-1)**2.6))**.6*(1+.55*noise.noise(V((i*.45,j*.45,3))))) for j in range(13) for i in range(17)],[(j*17+i,j*17+i+1,(j+1)*17+i+1,(j+1)*17+i) for j in range(12) for i in range(16)],SNOW,True); load.parent=E; return E,load
 def sky(strength=.05,col=(.10,.19,.42)):

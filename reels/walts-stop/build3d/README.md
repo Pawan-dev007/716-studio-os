@@ -12,6 +12,9 @@
 8. `paint_nina.py` does step 4 for Nina.
 9. `close.py out.png 1080 1920 72` renders the closing shot of episode 1: hat, settled snow, falling snow and the street behind him. The street, hat and hair are built in the script. The sky is Poly Haven's `snowy_park_01` (CC0).
 
+10. `shot5.py outprefix 576 1024 20 0 100` animates that shot (blink, glance, breathing, falling snow, the plow's beacon) and `shot5_sound.py voice.wav out.wav` makes its sound.
+11. `cut_apose.py` cuts the arms-out drawing (`design/walt-apose.png`) for the new body.
+
 The arms had to be cut free from the coat because the sheet shows them hanging down. A sheet with the arms held out will give a cleaner model.
 
 `walt-head.npz` and `walt-body.npz` are the saved shapes, so step 2 doesn't need repeating. TripoSG's own background remover is non-commercial and isn't used. Paths at the top of the scripts point at the session's scratch folder.

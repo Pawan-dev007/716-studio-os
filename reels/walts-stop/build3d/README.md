@@ -32,3 +32,12 @@ The arms had to be cut free from the coat because the sheet shows them hanging d
 19. `cityplow.py` is the orange city plow truck. `shot4.py` drives it past Walt, 104 frames into `s4/`.
 20. `foley.py` holds the made-up sounds, `ep1_sound.py voice.mp3 ep1.wav` mixes the whole episode.
 21. `node cards.js` makes the title, captions (`caps.json`) and end card, then `assemble.sh OUT` writes `OUT.mp4` and `OUT-no-captions.mp4`.
+
+## Episode 2, "I'm good"
+
+22. `truck716.py save` builds the green 716 pickup, `face.py` holds Walt's expressions, `nina.py` puts Nina behind the wheel.
+23. `neckfix.py` closes the join between Walt's head and his coat (walt2.blend -> walt3.blend). Every episode from here on should use walt3.blend.
+24. `ep2.py` is the shared street, ridge, camera and render settings. `e2s1.py a`/`b`, `e2s2.py`, `e2s3.py`, `e2s4.py`, `e2s5.py` are the shots.
+25. `e2render.sh` renders all 620 frames in two queues at 12 samples. Run it again after a stop and it carries on.
+26. `ep2_sound.py e2a.mp3 e2b.mp3 ep2.wav` mixes the sound. `vmix.py ep2_sound.py e2a.mp3 e2b.mp3 /dev/null` measures how far the voice sits above the rest.
+27. `node cards.js "Episode 2: I'm good" caps2.json ov2`, then `assemble2.sh OUT`.

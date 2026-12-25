@@ -2,11 +2,19 @@
 import bpy,sys,math,time,numpy as np; bpy.ops.wm.read_factory_settings(use_empty=True); sys.path.insert(0,'/tmp/claude-0/s/371896340450/scratchpad/tsg'); from yard import *; from actor import Walt,FLOOR; from face import Face,blink; from mathutils import noise
 T0=time.time()
 key=lambda ks,u:(lambda i:(lambda a,b:np.array(a[1],float)+(np.array(b[1],float)-np.array(a[1],float))*float(smooth(a[0],b[0],u)))(ks[i],ks[i+1]))(max(i for i in range(len(ks)-1) if ks[i][0]<=u)) if u<ks[-1][0] else np.array(ks[-1][1],float)
+def dry(m,amt):   # no snow on his skin or down his collar
+    N=m.node_tree; a=N.nodes.new('ShaderNodeAttribute'); a.attribute_name='bareskin'; r=N.nodes.new('ShaderNodeMapRange'); r.inputs[1].default_value=.05; r.inputs[2].default_value=.6; r.inputs[3].default_value=amt.default_value; r.inputs[4].default_value=0; N.links.new(a.outputs['Fac'],r.inputs[0]); N.links.new(r.outputs[0],amt)
+def shed(o):   # snow only stays where he holds still: shoulders, back, chest. hands, forearms and legs shake it off
+    q={g.index:(1 if g.name[:4] in('hand','fing','thum','shin','thig','foot') else .85 if g.name[:4]=='fore' else .25 if g.name[:4]=='arm.' else 0) for g in o.vertex_groups}; a=o.data.attributes['bareskin'].data
+    for v in o.data.vertices:
+        w=sum(e.weight*q.get(e.group,0) for e in v.groups)
+        if w>a[v.index].value: a[v.index].value=min(1,w)
 def walt(x,y,yaw,snow=.42):
-    W=Walt(D+'walt2.blend'); W.base=Matrix.Translation((x,y,.02))@Matrix.Rotation(R(yaw),4,'Z'); W.G.location=(x,y,FLOOR+.02); W.G.rotation_euler=(0,0,R(yaw)); W.face=Face(W)
+    W=Walt(D+'walt3.blend'); W.base=Matrix.Translation((x,y,.02))@Matrix.Rotation(R(yaw),4,'Z'); W.G.location=(x,y,FLOOR+.02); W.G.rotation_euler=(0,0,R(yaw)); W.face=Face(W)
     for o in W.obs:
         if o.name.startswith('Hat'): settle(o.data.materials[0],.25,.85,snow+.10)
-        if o.name.startswith('Body'): settle(o.data.materials[0],.30,.92,snow)
+        if o.name.startswith('Body'): shed(o)
+        if o.name.startswith('Body'): dry(o.data.materials[0],settle(o.data.materials[0],.30,.92,snow))
     return W
 w_=lambda q:V(np.array(q)-np.array([0,0,FLOOR]))
 def hold(E,W,G,d,roll=0):

@@ -22,3 +22,13 @@
 The arms had to be cut free from the coat because the sheet shows them hanging down. A sheet with the arms held out will give a cleaner model.
 
 `walt-head.npz` and `walt-body.npz` are the saved shapes, so step 2 doesn't need repeating. TripoSG's own background remover is non-commercial and isn't used. Paths at the top of the scripts point at the session's scratch folder.
+
+## Episode 1, the other shots
+
+15. `patch_coat.py`: closes small holes in the back hem of Walt's coat (keep a copy of `walt2.blend` as `walt2-holes.blend` first).
+16. `coat.py`: takes the coat off the model and hangs it on a hook as cloth, saves `coat.blend`.
+17. `shot1.py`: kitchen, coat and bus driver's cap, 106 frames into `s1/`.
+18. `shot2.py`: front door, 128 frames into `s2/`.
+19. `cityplow.py` is the orange city plow truck. `shot4.py` drives it past Walt, 104 frames into `s4/`.
+20. `foley.py` holds the made-up sounds, `ep1_sound.py voice.mp3 ep1.wav` mixes the whole episode.
+21. `node cards.js` makes the title, captions (`caps.json`) and end card, then `assemble.sh OUT` writes `OUT.mp4` and `OUT-no-captions.mp4`.

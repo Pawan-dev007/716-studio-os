@@ -41,3 +41,5 @@ The arms had to be cut free from the coat because the sheet shows them hanging d
 25. `e2render.sh` renders all 620 frames in two queues at 12 samples. Run it again after a stop and it carries on.
 26. `ep2_sound.py e2a.mp3 e2b.mp3 ep2.wav` mixes the sound. `vmix.py ep2_sound.py e2a.mp3 e2b.mp3 /dev/null` measures how far the voice sits above the rest.
 27. `node cards.js "Episode 2: I'm good" caps2.json ov2`, then `assemble2.sh OUT`.
+28. Snow on Walt's clothes: pass `W` and a frame number to `run()` in `ep2.py`. The snow is worked out once in that pose and then moves with the cloth. Pick a pose with his arms down. Without it, snow vanishes as he bends or straightens.
+29. `e2patch.sh` and `e2s3b.sh` re-rendered shots 1a, 1b, 2 and 3b this way. `patch.py OLD PATCH OUT N` lays the re-rendered area over the finished frames (into `ep2z/`), which is where `assemble2.sh` reads 1a, 1b and 2.

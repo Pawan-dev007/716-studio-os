@@ -1,4 +1,5 @@
 # ep2.py : what the episode 2 shots share. the street, the plowed-in ridge, Walt with a shovel, camera and render settings
+import os
 import bpy,sys,math,time,numpy as np; bpy.ops.wm.read_factory_settings(use_empty=True); sys.path.insert(0,'/tmp/claude-0/s/371896340450/scratchpad/tsg'); from yard import *; from actor import Walt,FLOOR; from face import Face,blink; from mathutils import noise
 T0=time.time()
 key=lambda ks,u:(lambda i:(lambda a,b:np.array(a[1],float)+(np.array(b[1],float)-np.array(a[1],float))*float(smooth(a[0],b[0],u)))(ks[i],ks[i+1]))(max(i for i in range(len(ks)-1) if ks[i][0]<=u)) if u<ks[-1][0] else np.array(ks[-1][1],float)
@@ -55,9 +56,28 @@ def camera(lens,fs):
 def aim(cam,p,a,foc): p,a=V(p),V(a); cam.location=p; cam.rotation_euler=(a-p).to_track_quat('-Z','Y').to_euler(); cam.data.dof.focus_distance=(V(foc)-p).length
 def settings(w,h,sp,exp=.35):
     sc.render.engine='CYCLES'; c=sc.cycles; c.samples=sp; c.use_denoising=True; c.max_bounces=5; c.diffuse_bounces=2; c.glossy_bounces=3; c.transmission_bounces=4; c.sample_clamp_indirect=3; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; sc.render.resolution_x=w; sc.render.resolution_y=h; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=exp; sc.render.use_persistent_data=True; sc.render.fps=24
-def run(out,F0,F1,STEP,pose):
+def pin(W,pose,f):   # snow lies where it would settle in this one pose, then it moves with the cloth
+    sc.frame_set(f); pose(f,f/24); dg=bpy.context.evaluated_depsgraph_get(); dg.update()
+    for o in W.obs:
+        if not o.name.startswith(('Hat','Body')): continue
+        e=o.evaluated_get(dg); q=e.data; n=len(o.data.vertices); print('pin',o.name,n,len(q.vertices),flush=True)
+        if len(q.vertices) not in(n,2*n): raise SystemExit('vertex count differs')   # 2n: the hat has thickness, the outside comes first
+        a=np.empty(len(q.vertices)*3,'f'); q.vertex_normals.foreach_get('vector',a); a=a.reshape(-1,3)[:n]@np.array(e.matrix_world.to_3x3()).T; a=a[:,2]/np.maximum(np.linalg.norm(a,axis=1),1e-6)
+        at=o.data.attributes.get('snowup') or o.data.attributes.new('snowup','FLOAT','POINT'); at.data.foreach_set('value',a.astype('f')); o.data.update()
+        N=o.data.materials[0].node_tree
+        for k in [k for k in N.links if k.from_node.type=='SEPXYZ' and k.from_socket.name=='Z' and k.to_node.type=='MAP_RANGE']:
+            if k.from_node.inputs[0].links and k.from_node.inputs[0].links[0].from_node.type=='NEW_GEOMETRY': t=N.nodes.new('ShaderNodeAttribute'); t.attribute_name='snowup'; ti=k.to_socket; N.links.remove(k); N.links.new(t.outputs['Fac'],ti); print('linked',o.name,flush=True)
+def around(W,m=.05):   # render only the part of the picture Walt is in
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    dg=bpy.context.evaluated_depsgraph_get(); P=[]
+    for o in W.obs:
+        if o.name.startswith(('Hat','Body')): e=o.evaluated_get(dg); P+=[wv(sc,sc.camera,e.matrix_world@v.co) for v in list(e.data.vertices)[::37]]
+    r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x=max(0,min(p.x for p in P)-m*1.8); r.border_max_x=min(1,max(p.x for p in P)+m*1.8); r.border_min_y=max(0,min(p.y for p in P)-m); r.border_max_y=min(1,max(p.y for p in P)+m)
+def run(out,F0,F1,STEP,pose,W=None,pinf=None):
+    if pinf is not None: pin(W,pose,pinf)
     for f in range(F0,F1,STEP):
         sc.frame_set(f); gap=pose(f,f/24); sc.cycles.seed=f
+        if os.environ.get('PATCH'): bpy.context.view_layer.update(); around(W); r=sc.render; open(out+'%04d.box'%f,'w').write(' '.join(str(v) for v in(r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y)))
         if f==F0 or STEP>1: print('frame',f,{q:v for q,v in (gap or {}).items() if abs(v)>.004},round(time.time()-T0,1),flush=True)
         sc.render.filepath=out+'%04d.png'%f; bpy.ops.render.render(write_still=True)
     print('done',round(time.time()-T0,1))

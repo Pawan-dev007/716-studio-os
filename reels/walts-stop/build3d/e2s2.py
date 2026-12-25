@@ -33,4 +33,4 @@ def pose(f,t):
     root.location=(TXX,ty(t),.03+.008*math.sin(t*21)); root.rotation_euler=(R(.35*math.sin(t*9)),0,R(-90)); [setattr(w,'rotation_euler',(0,-ty(t)/.41,0)) for w in wh]; fl_=max(0,math.cos(t*2*math.pi*1.7))**3; bl.data.energy=20+240*fl_; be.default_value=.6+9*fl_
     h,bare=shape(t); gr.set(h,bare); C1.at(t); C2.at(t); fl.at(t+3); k=float(smooth(-.6,4,t)); aim(cam,(-.06+.05*k,-11.75+.40*k,1.72),(.20,2.0,1.10),(.2,4.0+2*k,1.0))
     return gap
-run(out,F0,F1,STEP,pose)
+run(out,F0,F1,STEP,pose,W,28)

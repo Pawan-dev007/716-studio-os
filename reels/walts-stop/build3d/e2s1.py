@@ -31,4 +31,4 @@ def pose(f,_):
     if not B_: k=float(smooth(-.5,5,t-OFF)); aim(cam,(1.45-.22*k,-4.6+.35*k,1.42),(WX+.26,WY-.1,.93),(WX,WY-.15,1.3))
     else: k=float(smooth(-.5,5,t-OFF)); aim(cam,(1.60-.14*k,-.62+.03*k,1.22),(WX,WY-.60,.86),(WX+.1,WY-.5,1.1))
     return gap
-run(out,F0,F1,STEP,pose)
+run(out,F0,F1,STEP,pose,W,int((T-OFF%T)*24))

@@ -15,6 +15,10 @@
 10. `shot5.py outprefix 576 1024 20 0 100` animates that shot (blink, glance, breathing, falling snow, the plow's beacon) and `shot5_sound.py voice.wav out.wav` makes its sound.
 11. `cut_apose.py` cuts the arms-out drawing (`design/walt-apose.png`) for the new body.
 
+12. New body from the arms-out drawing: `gen.py wa-front.png wa.npz 30`, `dec.py wa.npz wa.ply 8` (or start from `walt-apose.npz`), then `clean.py`, `paint_apose.py`, `inner.py`, `rig_apose.py`. That saves `walt2.blend`, with finger joints, gloves and the knit hat. `pose2.py walt2 rest walk dig` checks it. This replaces the older body from steps 5 to 7.
+13. `actor.py` poses Walt from a few targets (hips, bend, hands on the shovel, planted feet). `yard.py` is the street, houses, snow and shovel in metres.
+14. `shot3.py b out 576 1024 18 0 126` is the close shovel shot, `shot3.py a out 576 1024 20 0 62` the wide one.
+
 The arms had to be cut free from the coat because the sheet shows them hanging down. A sheet with the arms held out will give a cleaner model.
 
 `walt-head.npz` and `walt-body.npz` are the saved shapes, so step 2 doesn't need repeating. TripoSG's own background remover is non-commercial and isn't used. Paths at the top of the scripts point at the session's scratch folder.

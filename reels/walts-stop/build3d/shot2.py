@@ -53,9 +53,11 @@ sc.render.engine='CYCLES'; c=sc.cycles; c.samples=sp; c.use_denoising=True; c.ma
 for f in range(F0,F1,STEP):
     t=f/24; a=float(key(DA,t)[0]); DR.rotation_euler=(0,0,-R(a)); bpy.context.view_layer.update()
     wy=float(key([(0,(17.70,)),(.45,(17.70,)),(1.7,(18.30,)),(2.6,(18.30,)),(3.9,(17.62,)),(9,(17.55,))],t)[0]); wx=WX+float(key([(0,(-.10,)),(.45,(-.10,)),(1.7,(-.22,)),(2.6,(-.20,)),(3.9,(-.10,)),(9,(-.10,))],t)[0])
-    RIG=Matrix.Translation((wx,wy,FZ+FLOOR+.012)); W.G.matrix_world=RIG; INV=RIG.inverted(); knob=INV@(DR.matrix_world@V((-.93,.085,FZ+1.0))); sd='R'; rest=V((-.29,-.08,-.24)); go_=float(smooth(1.75,2.5,t)); h_=knob.lerp(rest,go_); restL=V((.29,-.06+.03*math.sin(t*2),-.24)); ax=(V((0,-.35,1)).lerp(V((0,-1,.1)),go_)).normalized()
+    RIG=Matrix.Translation((wx,wy,FZ+FLOOR+.012)); W.G.matrix_world=RIG; INV=RIG.inverted(); kw=DR.matrix_world.copy(); TR=1.2
+    if t>TR: kw=Matrix.Translation(DR.matrix_world.translation)@Matrix.Rotation(-R(float(key(DA,TR)[0])),4,'Z')@Matrix.Diagonal((*DR.matrix_world.to_scale(),1))  # Walt lets go of the knob here, before the arm would cross the body; the door swings on
+    knob=INV@(kw@V((-.93,.085,FZ+1.0))); sd='R'; rest=V((-.29,-.08,-.24)); go_=float(smooth(TR,TR+.7,t)); h_=knob.lerp(rest,go_); restL=V((.29,-.06+.03*math.sin(t*2),-.24)); ax=(V((0,-.35,1)).lerp(V((0,-1,.1)),go_)).normalized()
     st=float(smooth(2.6,3.9,t)); ph=st*math.pi*2; lift=lambda p_:max(0,math.sin(p_))*.07*(0<st<1); br=math.sin(t*2.0)*1.0; look=float(key([(0,(8,)),(1.0,(4,)),(2.2,(-2,)),(3.2,(6,)),(4.4,(-3,)),(9,(-3,))],t)[0]); yaw=float(key([(0,(-8,)),(1.2,(-6,)),(2.3,(10,)),(3.4,(-4,)),(4.6,(-14,)),(9,(-14,))],t)[0])
-    gap=W.solve(hip=(0,0,-.02),bend=(4+br*.6,3+br,2),look=(look,yaw),twist=yaw*.2,hands={'R':h_,'L':restL},shaft=ax,curl=60 if t<2 else 32,feet={'L':(.13,.0,lift(ph),R(8)),'R':(-.13,.05,lift(ph+math.pi),R(-9))},elbow=(.6,.5,-.7),shrug=float(smooth(1.0,1.6,t))*5-float(smooth(2.0,3.2,t))*3)
+    gap=W.solve(hip=(0,0,-.02),bend=(4+br*.6,3+br,2),look=(look,yaw),twist=yaw*.2,hands={'R':h_,'L':restL},shaft=ax,curl=60-28*float(smooth(TR,TR+.25,t)),feet={'L':(.13,.0,lift(ph),R(8)),'R':(-.13,.05,lift(ph+math.pi),R(-9))},elbow=(.6,.5,-.7),shrug=float(smooth(1.0,1.6,t))*5-float(smooth(2.0,3.2,t))*3)
     fl.at(t+4); gust(t); k=float(smooth(-.5,6,t)); p=V((.10-.04*k,21.4-.75*k,FZ+1.50)); aim=V((-.02,17,FZ+1.17)); cam.location=p; cam.rotation_euler=(aim-p).to_track_quat('-Z','Y').to_euler(); cd.dof.focus_distance=(p-V((wx,wy-.1,1.9))).length+float(smooth(1.6,2.8,t))*1.2; c.seed=f
     if f==F0 or STEP>1: print('frame',f,{q:v for q,v in gap.items() if abs(v)>.004},round(time.time()-T0,1),flush=True)
     sc.render.filepath=out+'%04d.png'%f; bpy.ops.render.render(write_still=True)

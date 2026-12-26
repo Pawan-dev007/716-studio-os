@@ -35,16 +35,19 @@ def concrete(g):
 def asphalt(g): co = g.coords(); n = g.noise(co, 14., 4, .7); return g.bsdf(g.mix(g.rng(n, .35, .7), (.03, .03, .032, 1), (.13, .125, .12, 1)), .8, .3, g.bump(n, .6, .05))
 def window(g):
     co = g.coords(); n = g.noise(co, .12, 3); e = g.new('ShaderNodeEmission', ins={'Color': (1., .66, .34, 1), 'Strength': g.rng(n, .35, .7, .12, 1.1)}).outputs[0]; return g.mixs(.45, g.bsdf((.02, .03, .04, 1), .03, .8), e)
-GRASS = [(0, '#2f5a12'), (.35, '#3f7418'), (.7, '#588a22'), (.93, '#7a9a34'), (1, '#a49a54')]
+GRASS = [(0, '#2a4a14'), (.35, '#38601a'), (.7, '#4d7324'), (.90, '#6c8434'), (1, '#a09458')]
 def lawn(g):
     """What is under and beyond the real blades."""
     co = g.coords(); n = g.noise(co, .35, 5, .7); f = g.noise(g.scale(co, 3, 1, 1), 5., 4, .75); far = g.rng(g.new('ShaderNodeLightPath').outputs['Ray Length'], 25., 90.)
-    a = g.ramp(f, [(.3, '#1a1a0a'), (.55, '#2c3a10'), (.75, '#4a5c1c')]); b = g.ramp(g.m('ADD', g.m('MULTIPLY', n, .5), g.m('MULTIPLY', f, .5)), [(.3, '#2f5514'), (.5, '#44731c'), (.7, '#5f8a28')])
+    a = g.ramp(f, [(.3, '#1a1a0a'), (.55, '#2c3a10'), (.75, '#4a5c1c')]); b = g.ramp(g.m('ADD', g.m('MULTIPLY', n, .5), g.m('MULTIPLY', f, .5)), [(.3, '#2b4a15'), (.5, '#3c601d'), (.7, '#527428')])
     return g.bsdf(g.mix(far, a, b), .9, .15, g.bump(f, 1., .2))
+def tarpm(g):
+    uv = g.new('ShaderNodeAttribute', attribute_name='leafuv').outputs['Vector']; co = g.coords(); n = g.noise(co, 2.2, 5, .65); w = g.new('ShaderNodeTexChecker', ins={'Vector': g.scale(uv, 1, 1, 1), 'Scale': 420.}).outputs[1]; c = g.mix(g.rng(n, .35, .75, 0., .5), (.025, .11, .30, 1), (.10, .19, .32, 1))
+    return g.bsdf(c, .48, .4, g.bump(g.m('ADD', g.m('MULTIPLY', n, 1.), g.m('MULTIPLY', w, .06)), .8, .16))
 def extra():
     M = mats.mat; MAT.update(ply=M('ply', flat((.50, .33, .17, 1), .8, .2, .25)), lawn=M('lawn', lawn), blade=M('blade', mats.green(GRASS, .42, .5)), siding=M('siding', siding((.56, .55, .50, 1))), siding2=M('siding2', siding((.20, .27, .33, 1))), shingle=M('shingle', shingle),
         trim=M('trim', flat((.66, .65, .61, 1), .55, .35, .06)), door=M('door', flat((.30, .035, .025, 1), .35, .5, .03)), window=M('window', window), concrete=M('concrete', concrete), asphalt=M('asphalt', asphalt), brick=M('brick', flat((.24, .10, .07, 1), .85, .2, .4)),
-        black=M('black', flat((.018, .018, .02, 1), .45, .45, .05)), orange=M('orange', flat((.85, .20, .015, 1), .38, .5, .03)), hedge=M('hedge', lambda g: mats.leafy(g, [(0, '#24401a'), (.6, '#3c5c22'), (1, '#5c6a28')], .3, False, False, .5, 3.7)))
+        black=M('black', flat((.018, .018, .02, 1), .45, .45, .05)), oran7=M('oran7', flat((.85, .20, .015, 1), .38, .5, .03)), wood=M('wood', flat((.52, .36, .19, 1), .55, .35, .12)), green7=M('green7', flat((.03, .22, .06, 1), .45, .45, .05)), tarp=M('tarp', tarpm), hedge=M('hedge', lambda g: mats.leafy(g, [(0, '#24401a'), (.6, '#3c5c22'), (1, '#5c6a28')], .3, False, False, .5, 3.7)))
 
 # ------------------------------------------------------------------ lawn
 def tuft(size, n, h, w, seed):
@@ -102,14 +105,26 @@ def hedge(x0, x1, y, h, dep, g, n=2600):
 # ------------------------------------------------------------------ the oak
 def oak(g, leaves=.06):
     """Same bark as the forest oak, half as thick, nearly bare. leaves is the share of twigs that still hold on."""
-    v, f, uv, P = world.build_oak(); b = np.array([TREE[0], TREE[1], P[0, 2] + 2]); k = RT / 7.2; q = (v - b) * [k, k, k]; z = q[:, 2]; a = np.arctan2(q[:, 1], q[:, 0]); fl = 1 + (.55 + .75 * np.maximum(0, np.cos(a * 5 + 1.)) ** 3) * np.exp(-np.maximum(z, 0) / 1.5); q[:, :2] *= fl[:, None]
-    v = q + [TREE[0], TREE[1], float(ground(TREE[0] + RT + 4, TREE[1])) - .3]; put(mesh('oak', v, f, 'oak', uv)); base = v[:, 2].min() + 1.5
+    z = np.r_[np.arange(-1.5, 14, .12), np.arange(14, 60, .3)]; gz = float(ground(TREE[0] + RT + 4, TREE[1])); P = np.c_[TREE[0] + .5 * np.sin(z / 19), TREE[1] + .4 * np.sin(z / 14 + 1), z + gz - .3]; R0 = RT * (1 - .0035 * np.maximum(z, 0))
+    def bk(th, s_, r):
+        h = s_ - 1.5; fl = (.16 + .30 * np.maximum(0, np.cos(th * 5 + 1.)) ** 2.4) * np.exp(-np.maximum(h, 0) / 2.4); c, d = np.cos(th) * 3.1, np.sin(th) * 3.1; w = .5 * geo.fbm(c * .8, d * .8, s_ * .10, 3); q = np.abs(geo.noise(c * 2.7 + w, d * 2.7, s_ * .20)) ** .8; return r * fl + .42 * q + .10 * geo.fbm(c * 6, d * 6, s_ * 1.6, 3)
+    v, f, uv = tube(P, R0, 300, bk); put(mesh('oak', v, f, 'bark', uv)); base = gz - .3
     wood, tips = geo.tree(77, 150, 6., .30, 900); a, b, c, r = wood.get(); s = .62; o = [TREE[0], TREE[1], base]; put(mesh('crown', a * s, b, 'bark', c), o)
     lv = Soup(); tw = [geo.twig(700 + i, 13, 5) for i in range(6)]
     for p, d in tips:
         if g.random() > leaves: continue
         q = tw[g.integers(6)][1].get(); lv.add(q[0] @ basis(d, g.uniform(0, 6.28)).T * .8 + p * s, q[1], q[2], np.modf(q[3] + g.random() * .3)[0])
     a, b, c, r = lv.get(); put(mesh('crownl', a, b, 'canopy', c, r), o); return v
+def maples():
+    """Full round street trees in late October colours: 3 shapes, 3 colours."""
+    out = []; M = mats.mat; MAT.update(gold=M('gold', lambda g: mats.leafy(g, [(0, '#8a6a18'), (.5, '#b8862a'), (1, '#c9a240')], .5, False, False, .5, 3.7)), rust=M('rust', lambda g: mats.leafy(g, [(0, '#7a3414'), (.5, '#a4501c'), (1, '#b8742c')], .5, False, False, .5, 3.7)), olive=M('olive', lambda g: mats.leafy(g, [(0, '#4a5a1e'), (.5, '#6a7228'), (1, '#94842e')], .5, False, False, .5, 3.7)))
+    for i in range(3):
+        g = np.random.default_rng(900 + i); wood, tips = geo.tree(90 + i, 105 + 12 * i, 2.7, .24, 620); S = Soup(); vs = [geo.small_leaf(2.3, .42, k, 4) for k in range(4)]
+        for p, d in tips:
+            for _ in range(16): v, f, uv = vs[g.integers(4)]; S.add(v @ basis(norm(np.asarray(d) * .3 + g.normal(size=3) + [0, 0, -.3]), g.uniform(0, 6.28)).T * g.uniform(.7, 1.3) + p + g.normal(0, 3.4, 3), f, uv, g.random())
+        l = S
+        for m in ('gold', 'rust', 'olive'): out.append(world.pair(f'maple{i}{m}', wood, l, 'bark', m))
+    return out
 def far_trees(g, bare=False):
     for i, (x, y, s) in enumerate(((-120, 250, .75), (-70, 330, .8), (130, 280, .7), (20, 380, .8), (-210, 200, .7), (190, 190, .7), (-160, 420, .8), (90, 440, .8), (-190, 60, .6))): put(LIB['tree'][i % 4], (x, y, -1), rot((0, 0, 1), i * 1.7), s)
 

@@ -1,0 +1,8 @@
+// node cards.js caps.json OUTDIR : captions and the end card as see-through PNGs
+const {chromium}=require('playwright'),fs=require('fs'); const R='/home/user/716-studio-os/reels/',A=R+'one-crew-all-year/assets/fonts/',b=f=>fs.readFileSync(f).toString('base64');
+const css=`@font-face{font-family:J;font-weight:300 800;src:url(data:font/woff2;base64,${b(A+'PlusJakartaSans-normal-300_800.woff2')})}*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;position:relative;font-family:J;color:#fff;text-align:center}.c{position:absolute;left:0;right:0}`;
+const L=JSON.parse(fs.readFileSync(process.argv[2])),logo=b(R+'snow-day-3d/assets/logo.png');
+(async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1080,height:1920}}); const shot=async(n,h)=>{await p.setContent(`<style>${css}</style>${h}`); await p.evaluate(()=>document.fonts.ready); await p.screenshot({path:`${process.argv[3]}/${n}.png`,omitBackground:true})};
+for(const [i,c] of L.entries()) if(c) await shot('cap'+i,`<div class=c style="top:1490px;padding:0 130px;font-weight:700;font-size:50px;line-height:1.25;text-wrap:balance;text-shadow:0 2px 6px rgba(0,0,0,.75),0 0 26px rgba(0,0,0,.6)">${c}</div>`);
+await shot('end',`<img class=c style="top:470px;left:215px;width:650px" src="data:image/png;base64,${logo}"><div class=c style="top:1088px;font-weight:700;font-size:74px;letter-spacing:-1.5px">Fall cleanup</div><div class=c style="top:1200px;font-weight:700;font-size:92px;letter-spacing:-2px;color:#FFC93C">(716) 466-9969</div><div class=c style="top:1345px;font-weight:600;font-size:40px;color:#E6F2E0">Request a free estimate</div>`);
+await br.close()})();

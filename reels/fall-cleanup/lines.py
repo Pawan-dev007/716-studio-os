@@ -1,0 +1,2 @@
+"""Voice lines: from, to in voice/squirrel.mp3, start in the film, words on screen."""
+LINES = [(.14, 2.0, .6, "I left an acorn by this tree."), (3.20, 5.40, 3.9, "Then the tree dropped every leaf it had."), (6.62, 8.30, 7.2, "I dug for two days."), (8.84, 9.36, 10.1, "Nothing."), (10.40, 12.04, 11.2, "Then a green truck pulled in."), (12.94, 13.30, 15.05, "Huh."), (13.76, 15.19, 17.0, "There's grass under here."), (16.08, 17.14, 21.55, "And there you are."), (18.00, 20.64, 23.45, None)]

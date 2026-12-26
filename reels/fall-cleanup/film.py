@@ -118,7 +118,7 @@ def wand_hold(w, tip, hip=(0, 0, 0)):
 def on_path(B, p0, d, dist): yaw = math.atan2(d[0], -d[1]); p = u2(p0) + u2(d) * dist * 10; B.place(p[0], p[1], gz(p[0], p[1]) + .12, yaw)
 def crew_walk(T, fr, g):
     """Shot 5: the three of them come over from the truck."""
-    L = [('a', 'blower', 50., 1.5, 1.42, 0.), ('b', 'rakewalk', 53., -8.6, 1.38, .37), ('c', 'roll', 57., 10.2, 1.45, .71)]
+    L = [('a', 'blower', 50., 1.5, 1.42, 0.), ('b', 'rakewalk', 45., -6.8, 1.18, .37), ('c', 'roll', 53., 9.6, 1.42, .71)]
     for k, tool, f0, r0, sp, ph in L:
         w = Worker(k, tool); B = w.B; d = -F5 + R5 * (-r0 * .0065); d = norm(d)
         if tool == 'roll': w.roll = W7.group('roll', [W7.tb([(0, y, 0) for y in np.linspace(-.42, .42, 30)], .085, 'tarp', 28, lambda a, s_, r: .008 * noise(a * 2, s_ * 9, 1.) + .006 * np.sin(a * 3 + s_ * 6))])

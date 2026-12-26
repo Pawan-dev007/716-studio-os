@@ -1,9 +1,9 @@
-"""python finish716.py FRAMES OUT.mp4 SOUND.wav : grain, dark corners, blinks, captions, end card over the last picture, then joins picture and sound."""
+"""python finish716.py FRAMES OUT.mp4 SOUND.wav [nocap] : grain, dark corners, blinks, captions, end card over the last picture, then joins picture and sound."""
 import sys, os, subprocess, numpy as np
 from PIL import Image, ImageFilter
 from lines import LINES
 W, H, FPS, END = 1080, 1920, 24, 3.4; LEN = {1: 82, 2: 82, 3: 96, 4: 58, 5: 62, 6: 91, 7: 86}; BLINKS = (10.8, 19.6); HERE = os.path.dirname(os.path.abspath(__file__))
-src, out, wav = sys.argv[1:4]; first = float(sys.argv[4]) if len(sys.argv) > 4 else 0.
+src, out, wav = sys.argv[1:4]; NOCAP = 'nocap' in sys.argv
 START = {1: 0., 2: 3.4, 3: 6.8, 4: 10.8, 5: 13.2, 6: 15.8, 7: 19.6, 8: 23.2}
 def name(i):
     t = i / FPS + 1e-6; s = max(k for k in START if START[k] <= t); f = min(LEN.get(s, 0) - 1, i - int(np.ceil(START[s] * FPS - 1e-6))); return (s, f)
@@ -15,9 +15,9 @@ def eyelids(a, t):
     k = k * k * (3 - 2 * k); e = 1.35 * (1 - k) * (1 - .35 * ((x - W / 2) / (W / 2)) ** 2); m = np.clip((np.abs(yy - .12 * k) - e) / .16 + .5, 0, 1)[..., None]; return a * (1 - m) * (1 - .5 * k * m) + m * np.array([.115, .012, .010], np.float32)
 rgba = lambda p: np.asarray(Image.open(f'{HERE}/cards/{p}.png').convert('RGBA'), np.float32) / 255
 over = lambda a, c, k, dy=0: (lambda q, m: a * (1 - m) + q[..., :3] * m)(*(lambda q: (q, q[..., 3:] * k))(np.roll(c, int(dy), 0)))
-caps = [(at, at + max(b - a, .9) + .25, rgba('cap%d' % i)) for i, (a, b, at, x_) in enumerate(LINES) if x_]; card = rgba('end'); ss = lambda t, a, b: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, (t - a) / (b - a))))
+caps = [(at, min([at + max(b - a, .9) + .25] + [k - .14 for k in BLINKS if at < k]), rgba('cap%d' % i)) for i, (a, b, at, x_) in enumerate(LINES) if x_ and not NOCAP]; card = rgba('end'); ss = lambda t, a, b: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, (t - a) / (b - a))))
 def load(i): return Image.open('%s/s%d_%04d.png' % (src, *name(i))).convert('RGB').resize((W, H), Image.LANCZOS)
-pipe = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wav, '-af', 'volume=0dB', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE); last = None; g0 = [np.clip(r.normal(size=(H // 2, W // 2)), -3, 3).repeat(2, 0).repeat(2, 1) * .55 + r.normal(size=(H, W)) * .6 for _ in range(7)]
+pipe = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wav, '-af', 'volume=0dB', '-c:v', 'libx264', '-crf', '21', '-maxrate', '14M', '-bufsize', '28M', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE); last = None; g0 = [np.clip(r.normal(size=(H // 2, W // 2)), -3, 3).repeat(2, 0).repeat(2, 1) * .55 + r.normal(size=(H, W)) * .6 for _ in range(7)]
 for i in range(n):
     t = i / FPS
     if i < end0:
@@ -28,5 +28,5 @@ for i in range(n):
     else:
         if i == end0: im = Image.fromarray((last * 255).astype(np.uint8)); bl = np.asarray(im.resize((270, 480), Image.BOX).filter(ImageFilter.GaussianBlur(9)).resize((W, H), Image.BICUBIC), np.float32) / 255 * np.array([.34, .46, .36], np.float32); sharp = last
         k = ss(t, START[8], START[8] + .4); a = sharp * (1 - k) + bl * k; a = over(a, card, ss(t, START[8] + .15, START[8] + .55), 26 * (1 - ss(t, START[8] + .15, START[8] + .7)))
-    k = min(1, (t + .2) / .3) * min(1, max(0, (n / FPS - t) / .35)); a = a * vig; a = (a + g0[i % 7][..., None] * .014 * (1 - .5 * a.mean(-1, keepdims=True))) * k; pipe.stdin.write((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8).tobytes())
+    k = min(1, (t + .2) / .3) * min(1, max(0, (n / FPS - t) / .35)); a = a * vig; a = (a + g0[i % 7][..., None] * .010 * (1 - .5 * a.mean(-1, keepdims=True))) * k; pipe.stdin.write((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8).tobytes())
 pipe.stdin.close(); pipe.wait(); print(out)

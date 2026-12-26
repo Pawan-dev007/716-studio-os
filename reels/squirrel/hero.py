@@ -38,28 +38,28 @@ def fur(name, me, n, length, comb, belly, seed, rad=.0045, lift=.45, curl=.12, d
 
 def paw(side, grip):
     """Hand with four fingers. Local y points along the fingers, z is the back of the hand."""
-    g = np.random.default_rng(5); parts = [([[0, -.10, 0], [0, .04, .0], [0, .15, -.005]], [.085, .10, .095]), ([[-.055, .1, -.01], [.055, .1, -.01]], [.075, .075])]; claws = Soup()
-    for k, (x, ln, ang) in enumerate([(-.085, .17, -.32), (-.03, .215, -.09), (.032, .21, .12), (.088, .165, .38)]):
-        d = np.array([math.sin(ang), math.cos(ang), 0]); p = np.array([x, .16, 0.]); a = .35 if not grip else .12; P = [p]
-        for j, bend in enumerate((-.5, .55, .6) if not grip else (.35, .65, .6)):
-            a += bend; q = d * math.cos(a) + np.array([0, 0, -1]) * math.sin(a); p = p + q * ln / 3 * (1.1 - .1 * j); P.append(p)
-        parts.append((P, [.04, .036, .033, .034])); e = norm(q * .75 + np.array([0, 0, -.6]) + d * .25); c = P[-1] + q * .025
+    g = np.random.default_rng(5); parts = [([[0, -.02, 0], [0, .05, .0], [0, .15, -.005]], [.05, .072, .075]), ([[-.055, .1, -.01], [.055, .1, -.01]], [.058, .058])]; claws = Soup()
+    for k, (x, ln, ang) in enumerate([(-.088, .25, -.34), (-.03, .31, -.10), (.032, .30, .13), (.092, .24, .42)]):
+        d = np.array([math.sin(ang), math.cos(ang), 0]); p = np.array([x, .16, 0.]); a = .05 if not grip else .05; P = [p]
+        for j, bend in enumerate((-.25, .28, .45) if not grip else (.18, .38, .40)):
+            a += bend; q = d * math.cos(a) + np.array([0, 0, -1]) * math.sin(a); p = p + q * ln * (.72 if grip else 1) / 3 * (1.1 - .1 * j); P.append(p)
+        K = [P[0]] + [x for a_, b_ in zip(P[:-1], P[1:]) for x in (a_ + (b_ - a_) * .5, b_)]; parts.append((K, [.034, .027, .037, .025, .034, .024, .034])); e = norm(q * .75 + np.array([0, 0, -.6]) + d * .25); c = P[-1] + q * .025
         claws.add(*tube([c, c + e * .04, c + e * .075 + np.array([0, 0, -.012]), c + e * .1 + np.array([0, 0, -.03])], [.017, .013, .007, .001], 8))
     if grip: parts.append(([[-.07 * side, .05, -.04], [-.12 * side, .1, -.1]], [.03, .025]))
-    me = fused(f'hand{side}{grip}', parts, 'skin', .011, 5); a, b, c, r = claws.get(); cl = mesh(f'claw{side}{grip}', a, b, 'claw')
-    ln = lambda P: np.interp(P[:, 1], [-.1, .08, .2, .3, .38], [.12, .085, .04, .012, .0]) * np.where(P[:, 2] < -.045, .25, 1)
-    h = fur(f'handfur{side}{grip}', me, 16000, ln, lambda P: np.tile([0, 1., 0], (len(P), 1)), lambda P, N: .25 + .5 * (N[:, 2] < -.2), 3, .0022, .16)
+    me = fused(f'hand{side}{grip}', parts, 'skin', .009, 4); a, b, c, r = claws.get(); cl = mesh(f'claw{side}{grip}', a, b, 'claw')
+    ln = lambda P: np.interp(P[:, 1], [-.1, .02, .09, .13, .15], [.11, .085, .045, .010, .0]) * np.where(P[:, 2] < -.045, .25, 1)
+    h = fur(f'handfur{side}{grip}', me, 16000, ln, lambda P: np.tile([0, 1., 0], (len(P), 1)), lambda P, N: .05 + .4 * (N[:, 2] < -.4), 3, .0026, .22, dens=lambda P: (P[:, 1] > -.055) * 1.)
     return [me, cl, h]
 def forearm(side):
-    s = np.linspace(0, 1, 9); P = np.c_[0 * s, .04 - s * 2.3, -.02 - .06 * s]; me = fused(f'arm{side}', [(P, .070 + .125 * s ** .9)], 'furbase', .03, 3)
-    h = fur(f'armfur{side}', me, 60000, lambda P: np.interp(-P[:, 1], [-.1, 0, .4, 1.4], [.10, .13, .2, .3]), lambda P: np.tile([0, 1., 0], (len(P), 1)), lambda P, N: np.clip(.0 - N[:, 2] * 1.4 - N[:, 0] * side * .8 + .3 * noise(P[:, 0] * 9, P[:, 1] * 4, P[:, 2] * 9), 0, 1), 4, .0026, .17)
+    s = np.linspace(0, 1, 9); P = np.c_[0 * s, .04 - s * 2.3, -.02 - .06 * s]; me = fused(f'arm{side}', [(P, .045 + .060 * s ** .9)], 'furbase', .02, 3)
+    h = fur(f'armfur{side}', me, 75000, lambda P: np.interp(-P[:, 1], [-.1, 0, .4, 1.4], [.10, .12, .17, .22]), lambda P: np.tile([0, 1., 0], (len(P), 1)), lambda P, N: np.clip(-.6 - N[:, 2] * 1.1 - N[:, 0] * side * .9 + .3 * noise(P[:, 0] * 9, P[:, 1] * 4, P[:, 2] * 9), 0, 1), 4, .0030, .24, dens=lambda P: (P[:, 1] < .05) * 1.)
     return [me, h]
 
 def tail():
     """Bushy tail bent in a curve."""
     s = np.linspace(0, 1, 40); a = s * 2.4; P = np.c_[-3.0 * np.cos(a), 3.0 * np.sin(a) , .5 * np.sin(s * 3)]; v, f, uv = tube(P, .16 * (1 - .6 * s) + .05, 14); me = mesh('tail', v, f, 'furbase', uv)
     T = norm(np.gradient(P, axis=0)); comb = lambda p: T[np.argmin(((p[:, None] - P[None]) ** 2).sum(-1), 1)]
-    h = fur('tailfur', me, 110000, lambda p: .85 * np.sin(np.pi * np.clip(np.argmin(((p[:, None] - P[None]) ** 2).sum(-1), 1) / 39 * .85 + .12, 0, 1)) ** .5, comb, lambda P_, N: np.clip(np.random.default_rng(1).normal(.12, .2, len(P_)), 0, 1), 8, .0036, .5, .5, seg=7)
+    h = fur('tailfur', me, 110000, lambda p: .85 * np.sin(np.pi * np.clip(np.argmin(((p[:, None] - P[None]) ** 2).sum(-1), 1) / 39 * .74 + .12, 0, 1)) ** .5, comb, lambda P_, N: np.clip(np.random.default_rng(1).normal(.12, .2, len(P_)), 0, 1), 8, .0036, .5, .5, seg=7)
     return [me, h]
 
 def acorn():
@@ -68,10 +68,10 @@ def acorn():
     r = np.r_[r[:-1], .016 * (1 - tip) + .001]; Z = np.r_[Z[:-1], Z[-1] + .028 * tip]; th = np.linspace(0, 6.2832, 64, endpoint=False)
     V = np.array([[q * np.cos(t), q * np.sin(t), h] for q, h in zip(r, Z) for t in th]); nut = mesh('nut', V, grid_faces(len(r), 64, True), 'nut')
     nu, nv = 110, 240; a = np.linspace(0, 1, nu); t = np.linspace(0, 6.2832, nv, endpoint=False); A, Tt = np.meshgrid(a, t, indexing='ij')
-    ph = 1.62 * A ** .9; R0 = .175 * np.sin(ph) ** .9; Z0 = -.02 - .155 * np.cos(ph) * 1.0; Z0 = Z0 + .01
-    rows, cols = 13, 22; q = A * rows; row = np.floor(q); fr = q - row; fx = (Tt / 6.2832 * cols + .5 * (row % 2)) % 1 - .5
+    ph = 1.62 * A ** .9; R0 = .160 * np.sin(ph) ** .9; Z0 = -.02 - .155 * np.cos(ph) * 1.0; Z0 = Z0 + .01
+    rows, cols = 17, 30; q = A * rows; row = np.floor(q); fr = q - row; fx = (Tt / 6.2832 * cols + .5 * (row % 2)) % 1 - .5
     edge = 1 - np.clip(np.abs(fx) * 2, 0, 1) ** 2.2; sc = edge * (1 - fr) ** .8                    # each scale is proud at its free edge
-    H = .017 * sc * np.clip(A * 6, .15, 1); n = np.stack([np.sin(ph) * np.cos(Tt), np.sin(ph) * np.sin(Tt), -np.cos(ph)], -1)
+    H = .012 * sc * np.clip(A * 6, .15, 1); n = np.stack([np.sin(ph) * np.cos(Tt), np.sin(ph) * np.sin(Tt), -np.cos(ph)], -1)
     V = np.stack([R0 * np.cos(Tt), R0 * np.sin(Tt), Z0], -1) + n * H[..., None]; inner = np.stack([(R0[-1] - .03) * np.cos(t), (R0[-1] - .03) * np.sin(t), Z0[-1] - .012], -1)
     c = mesh('cap', np.r_[V.reshape(-1, 3), inner], grid_faces(nu + 1, nv, True), 'cap', np.c_[np.r_[sc.ravel(), np.zeros(nv)], np.zeros(nv * (nu + 1))])
     s = np.linspace(0, 1, 7); v, f, uv = tube(np.c_[.05 * s ** 2, 0 * s, -.16 - .13 * s], np.r_[.024, .016, .014, .013, .013, .016, .019], 10); st = mesh('stem', v, f, 'cap', np.c_[np.full(len(v), .5), np.zeros(len(v))])

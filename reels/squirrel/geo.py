@@ -180,3 +180,68 @@ def moss(seed, n=150, R0=.3, h=.24):
             V = [c[0] - q * wd * .6, c[0] + q * wd * .6, c[1] - q * wd * 1.3, c[1] + q * wd * 1.3, c[2] - q * wd, c[2] + q * wd, c[3]]
             S.add(V, [[0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 6, 6]], np.c_[[0, 0, .5, .5, .85, .85, 1], [0, 1, 0, 1, 0, 1, .5]], g.random())
     return S
+
+# ------------------------------------------------------------------ finer shapes, matched to the reference
+def blades(P, D, W, N, cup=.0):
+    """Many tiny pointed leaves at once: base points P, vectors D, half widths W, side directions N."""
+    n = len(P); t = np.array([0, .45, 1.]); w = np.array([.35, 1., .02]); up = norm(np.cross(N, D)); c = P[:, None] + D[:, None] * t[None, :, None] + up[:, None] * (cup * np.linalg.norm(D, axis=1)[:, None] * t ** 2)[..., None]
+    A, B = c - N[:, None] * (W[:, None] * w)[..., None], c + N[:, None] * (W[:, None] * w)[..., None]; V = np.stack([A, B], 2).reshape(-1, 3); q = (np.arange(n)[:, None] * 6 + np.array([0, 2])).ravel()
+    return V, np.c_[q, q + 1, q + 3, q + 2], np.c_[np.tile(np.repeat(t, 2), n), np.tile([0., 1.], 3 * n)]
+def feather_moss(seed, n=46, R0=.34, h=.30):
+    """Moss as it really grows: soft shoots, each covered in tiny leaves."""
+    g = np.random.default_rng(seed); Ps, Ds, Ws, Ns, Rs = [], [], [], [], []
+    for i in range(n):
+        a, r = g.uniform(0, 6.28), R0 * g.random() ** .5; b = np.array([r * np.cos(a), r * np.sin(a), 0]); d = norm(np.array([b[0] * .9, b[1] * .9, .26]) + g.normal(0, .12, 3)); l = h * g.uniform(.6, 1.2) * (1 - .45 * (r / R0) ** 2); m = 30; s = np.linspace(.05, 1, m); bend = g.normal(0, .25, 3) * l
+        c = b + d * (s * l)[:, None] + bend * (s ** 2)[:, None]; T = norm(d * l + 2 * bend * s[:, None]); an = np.arange(m) * 2.4 + a; o = norm(np.cross(T, [.3, .2, 1.])); o2 = np.cross(T, o); rad = o * np.cos(an)[:, None] + o2 * np.sin(an)[:, None]
+        Ps.append(c); Ds.append(norm(rad + T * (.7 + 1.1 * s)[:, None]) * (.075 * (1.1 - .55 * s))[:, None]); Ns.append(norm(np.cross(Ds[-1], T))); Ws.append(np.full(m, .0085)); Rs.append(np.repeat(np.full(m, g.random()), 6))
+    v, f, uv = blades(*map(np.concatenate, (Ps, Ds, Ws, Ns)), .15); hgt = np.clip(v[:, 2] / h, 0, 1); return v, f, np.c_[hgt, uv[:, 1]], np.concatenate(Rs)
+def fine_fern(seed, fronds=8, L=7., pairs=30, pin=13):
+    """Lady fern: every side leaf is itself cut into small leaflets."""
+    g = np.random.default_rng(seed); S = Soup()
+    for k in range(fronds):
+        a = 2 * np.pi * (k + g.uniform(-.3, .3)) / fronds; l = L * g.uniform(.7, 1.1); s = np.linspace(0, 1, 26); rise, droop = g.uniform(.8, 1.15), g.uniform(.5, .95); out = np.array([np.cos(a), np.sin(a), 0]); P = out * (s * l * .8)[:, None]; P[:, 2] = l * (rise * s - droop * s ** 2.3)
+        S.add(*tube(P, np.linspace(.045, .006, 26), 4), .2); T = norm(np.gradient(P, axis=0)); rr = g.random(); A = []
+        for j in range(pairs):
+            q = .10 + .89 * j / pairs; i = min(24, int(q * 25)); p = P[i] + (P[i + 1] - P[i]) * (q * 25 - i); t = T[i]; w = l * .21 * math.sin(math.pi * min(1, q * .88 + .12)) ** .85 + .04; sd = norm(np.cross(t, [0, 0, 1])); up = np.cross(sd, t)
+            for sg in (-1, 1):
+                d = norm(sd * sg + t * .3 - up * g.uniform(.05, .3)); u = np.linspace(.04, .98, pin); c = p + d * (u * w)[:, None] - up * (.18 * w * u ** 2)[:, None]; ln = .30 * w / pin * 4.2 * (1 - u ** 2.2) + .012; side = norm(t - d * (t @ d)); nn = np.cross(d, side)
+                for e in (-1, 1): D = norm(side * e + d * .55 - nn * sg * .1) * ln[:, None]; A.append((c, D, ln * .30 + .004, norm(np.cross(np.tile(up, (pin, 1)), D))))
+        v, f, uv = blades(*[np.concatenate(z) for z in zip(*A)], -.12); S.add(v, f, uv, rr)
+    return S
+def broadleaf(seed, n=9):
+    """Low woodland plant with rounded, slightly folded leaves."""
+    g = np.random.default_rng(seed); S = Soup()
+    for k in range(n):
+        a = g.uniform(0, 6.283); h = g.uniform(.35, 1.0); b = np.r_[g.normal(0, .18, 2), 0]; top = b + np.array([np.cos(a) * h * .5, np.sin(a) * h * .5, h]); S.add(*tube([b, (b + top) / 2 + [0, 0, .06], top], .014, 5), .3); s = np.linspace(0, 1, 14); v = np.linspace(-1, 1, 7); Sg, Vv = np.meshgrid(s, v, indexing='ij'); L = g.uniform(.42, .8); W = L * .40 * np.sin(np.pi * Sg ** .72) ** .8 + .004
+        x, y = Vv * W, Sg * L; z = .34 * np.abs(x) - .5 * L * Sg ** 2 * .7 + .012 * np.sin(Sg * 34 - np.abs(Vv) * 7) * (1 - np.abs(Vv)); d = norm(np.array([np.cos(a), np.sin(a), g.uniform(-.1, .35)])); S.add(np.stack([x, y, z], -1).reshape(-1, 3) @ basis(d, g.normal(0, .3)).T + top, grid_faces(14, 7), np.stack([Sg, Vv * .5 + .5], -1).reshape(-1, 2), g.random())
+    return S
+def crumbs(seed, n=90):
+    """Bits of dark soil and bark."""
+    g = np.random.default_rng(seed); S = Soup(); o = np.array([[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1.]]); f = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [1, 0, 5], [2, 1, 5], [3, 2, 5], [0, 3, 5]])
+    for _ in range(n): r = .02 + .075 * g.random() ** 3; S.add((o * g.uniform(.5, 1.2, (6, 1)) * [1, g.uniform(.5, 1.6), .6]) @ rot(norm(g.normal(size=3)), g.uniform(0, 6)) * r + np.r_[g.normal(0, .42, 2), r * .5 + .05 * g.random()], f, None, g.random())
+    return S
+def slim_tree(seed, H=150, r0=1.5, first=.22, limbs=26, leaf=.62, per=60, rows=4):
+    """The thin forest trees: a straight grey stem and airy clouds of small leaves."""
+    g = np.random.default_rng(seed); wood, lv = Soup(), Soup(); z = np.linspace(0, 1, 18); c = np.c_[np.cumsum(g.normal(0, H * .0045, 18)), np.cumsum(g.normal(0, H * .0045, 18)), z * H]; wood.add(*tube(c, r0 * (1 - .8 * z) * (1 + .5 * np.exp(-z * 30)), 10)); base = [small_leaf(1., .36, i, rows) for i in range(4)]; P, D = [], []
+    for j in range(limbs):
+        a = first + (1 - first) * (j + g.random()) / limbs; p = np.array([np.interp(a, z, c[:, i]) for i in range(3)]); an = j * 2.4 + g.normal(0, .4); ln = H * .17 * (1.25 - a) * g.uniform(.6, 1.25); d = norm([math.cos(an), math.sin(an), g.uniform(.25, .9)]); q = [p]
+        for i in range(7): d = norm(d + g.normal(0, .16, 3) + [0, 0, .03]); q.append(q[-1] + d * ln / 7)
+        q = np.array(q); wood.add(*tube(q, np.linspace(r0 * .26 * (1.2 - a), .03, 8), 4))
+        for i in range(2, 8):
+            for _ in range(3):
+                e = norm(d + g.normal(0, .8, 3) + [0, 0, -.1]); l2 = ln * g.uniform(.12, .3); wood.add(*tube([q[i], q[i] + e * l2 * .5, q[i] + e * l2 + [0, 0, -.1 * l2]], [.035, .022, .01], 3)); m = max(3, int(per * g.uniform(.4, 1.3) / 3)); P.append(q[i] + e * l2 * g.uniform(.2, 1.05, (m, 1)) + g.normal(0, .55, (m, 3))); D.append(norm(e * .6 + g.normal(0, .7, (m, 3)) + [0, 0, -.35]))
+    for p, d in zip(np.concatenate(P), np.concatenate(D)): v, f, uv = base[g.integers(4)]; lv.add(v @ basis(d, g.uniform(0, 6.28)).T * leaf * g.uniform(.6, 1.25) + p, f, uv, g.random())
+    return wood, lv
+def side_shoot(seed, L=7., leaves=24, size=1.25, spread=.7):
+    """A dark forking twig with full oak leaves, for close to the lens."""
+    g = np.random.default_rng(seed); wood, lv = Soup(), Soup(); tips = []
+    def go(p, d, ln, r, k):
+        q = [p]
+        for i in range(8): d = norm(d + g.normal(0, .13, 3) + [0, 0, .03]); q.append(q[-1] + d * ln / 8)
+        q = np.array(q); wood.add(*tube(q, np.linspace(r, r * .4, 9), 7)); tips.append((q, d, k))
+        if k < 2:
+            for i in (3, 5, 7): go(q[i], norm(d + g.normal(0, .75, 3)), ln * .5, r * .5, k + 1)
+    go(np.zeros(3), np.array([0, 1., 0]), L, .11, 0); T = [t for t in tips if t[2] > 0]
+    for i in range(leaves):
+        q, d, k = T[g.integers(len(T))]; p = q[g.integers(4, 9)]; e = norm(d * .8 + g.normal(0, spread, 3) + [0, 0, -.15]); v, f, uv = oak_leaf(size * g.uniform(.7, 1.2), .42 * size, 3.2, 26, 7, seed=int(g.integers(900)), curl=g.uniform(.1, .7), bend=g.uniform(-.3, .5), wrinkle=.03); lv.add(v @ basis(e, g.normal(0, .9)).T + p + e * .3 * size, f, uv, g.random())
+    return wood, lv

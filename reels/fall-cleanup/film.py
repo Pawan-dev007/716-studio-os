@@ -31,7 +31,7 @@ def truck_at(t): u = min(1, t / 1.95); return PARK + np.array([0, -92 * (1 - u) 
 C5 = np.array([6., 47.]); F5 = norm(np.array([50., -31., 0.])); R5 = np.array([F5[1], -F5[0], 0])
 def s5(t): p = u2(C5) - F5 * 2.4 * ss(t, .9, 2.6); p[2] = gz(*p[:2]) + 2.6; return Cam(p, F5 + UP * (.155 + .10 * ss(t, .8, 2.6)) + np.array([wob(t, 1, 1.2), 0, wob(t, 2, 1.2)]) * .014, roll=.03 * wob(t, 3, .7), lens=27, focus=float(max(14, 44 - 13.6 * t))), None, None
 C6 = np.array([-7.5, 67.]); F6 = norm(np.array([.75, -.66, 0])); R6 = np.array([F6[1], -F6[0], 0])
-def s6(t): k = ss(t, .1, 1.3); p = u2(C6) + R6 * (1.6 - 7.4 * k) + F6 * 1.0 * k; p[2] = gz(*p[:2]) + 2.9 + .25 * k; return Cam(p, F6 + UP * .085 - R6 * (.05 - .05 * k) + np.array([wob(t, 1, .9), 0, wob(t, 2, .9)]) * .016, roll=-.05 * (1 - k) + .03 * wob(t, 3, .7), lens=27, focus=float(lerp(9, 38, ss(t, .1, .7)))), None, None
+def s6(t): k = ss(t, .1, 1.3); p = u2(C6) + R6 * (1.6 - 7.4 * k) + F6 * 1.0 * k; p[2] = gz(*p[:2]) + 2.9 + .25 * k; return Cam(p, F6 + UP * .085 - R6 * (.05 - .05 * k + .035 * ss(t, 1.2, 3.8)) + np.array([wob(t, 1, .9), 0, wob(t, 2, .9)]) * .016, roll=-.05 * (1 - k) + .03 * wob(t, 3, .7), lens=27, focus=float(lerp(9, 38, ss(t, .1, .7)))), None, None
 F7 = norm(np.array([.80, -.60, 0])); R7 = np.array([F7[1], -F7[0], 0]); AC = np.array([3.2, 49.0])
 def s7(t):
     k = ss(t, .0, 1.25); back = 6.2 - 4.1 * k; g_ = ss(t, 1.35, 1.7); L = ss(t, 1.75, 2.45); go = 1 - ss(t, .9, 1.25); up, tl = bound(t); p = u2(AC) - F7 * back; p[2] = gz(*p[:2]) + 1.72 + .10 * go * up + .35 * L; A0 = np.array([*AC, gz(*AC) + .62]); look = lerp(A0 + F7 * 4 + UP * .6, A0 + UP * .15, ss(t, .3, 1.1)); f = norm(look - p); f = norm(lerp(f, F7 + UP * .02, L)); fo = lerp(float(np.linalg.norm(A0 - p)), 1.55, L); fo = lerp(fo, 50., ss(t, 2.75, 3.05)); c = Cam(p, f + np.array([wob(t, 1, 1.3), 0, wob(t, 2, 1.3)]) * .016, roll=.04 * wob(t, 3, .8), lens=24, focus=float(fo)); R0 = basis(norm(np.array([-.75, .35, -.12])), .4) @ rot((1, 0, 0), -math.pi / 2)
@@ -66,18 +66,20 @@ def drift(n, T, fr, g, box, vz=(2.4, 4.4), near=None, far=2.6):
         q = np.array([g.uniform(*box[0]), g.uniform(*box[1]), 0.]); z0 = g.uniform(*box[2]); w, ph, v = g.uniform(1.4, 3.), g.uniform(0, 6), g.uniform(*vz); ax = norm(g.normal(size=3)); R0 = basis(norm(g.normal(size=3))); sc = g.uniform(.8, 1.2)
         ms = [M4(q + [1.3 * math.sin(w * t + ph) + .7 * t, .8 * math.cos(w * t * .8 + ph), max(z0 - v * t, float(ground(q[0], q[1])) + LD)], rot(ax, w * 1.3 * t + math.sin(w * t)) @ R0) @ np.diag([sc] * 3 + [1]) for t in T]
         if near is None or min(np.linalg.norm(m[:3, 3] - d[0].p) for m, d in zip(ms, near)) > far: keyed(put(LIB['leaf'][g.integers(16)]), fr, ms)
-def blown(P0, jet, T, fr, g, wind=None):
-    """Leaves on the ground pushed by the blower. jet(t) gives the nozzle point and direction. Small steps, gravity, drag, tumbling."""
-    n = len(P0); p = P0.copy(); v = np.zeros((n, 3)); m = g.uniform(.7, 1.4, n); ang = np.zeros(n); ax = norm(g.normal(size=(n, 3)) * [1, 1, .4]); ax /= np.linalg.norm(ax, axis=1)[:, None]; R0 = [leafR(g, .4) for _ in range(n)]; keep = [[] for _ in range(n)]; moved = np.zeros(n, bool); sub = 5; dt = 1 / FPS / sub; ph = g.uniform(0, 6, n)
-    for i, t in enumerate(T):
-        for k in range(n): keep[k].append((p[k].copy(), ang[k]))
-        for j in range(sub):
-            tt = t + j * dt; N, d = jet(max(0, tt)); q = p - N; a = q @ d; off = np.linalg.norm(q - a[:, None] * d, axis=1); w = np.exp(-(off / (1.6 + .24 * np.maximum(a, 0))) ** 2) * (a > -.5) * np.clip(1 - a / 17, 0, 1) ** .7; w *= np.clip(1.4 - (p[:, 2] - ground(p[:, 0], p[:, 1])) / 9, .1, 1); gust = 1 + .5 * np.sin(tt * 21 + ph)
-            F = (w * 250 * gust / m)[:, None] * (d * [1, 1, 0] + UP * (.52 + .34 * np.sin(ph * 3))[:, None] + .35 * ax) ; air = p[:, 2] > ground(p[:, 0], p[:, 1]) + .5; v += dt * (F - UP * 26 * air[:, None] - v * np.where(air, 2.6, 9.)[:, None]); st = (~air) & (np.linalg.norm(v, axis=1) < .8) & (w < .02); v[st] = 0; p += v * dt; gl = ground(p[:, 0], p[:, 1]) + .22; lo = p[:, 2] < gl; p[lo, 2] = np.maximum(gl[lo], p[lo, 2]) if 0 else gl[lo]; v[lo, 2] = np.maximum(v[lo, 2], 0); sp = np.linalg.norm(v, axis=1); ang += dt * sp * .62; moved |= sp > 1.
-    for k in range(n):
-        s = g.uniform(.75, 1.2); me = LIB['leaf'][g.integers(16)]
-        if not moved[k]: put(me, P0[k], R0[k], s)
-        else: keyed(put(me), fr, [M4(q, rot(ax[k], a) @ R0[k]) @ np.diag([s] * 3 + [1]) for q, a in keep[k]])
+def wave(c, d, front, T, fr, g, n0=950, field=36., dens=13., half=6.):
+    """What a backpack blower does: a wave of leaves tumbles along just ahead of the nozzle, hop after hop, and takes in the leaves it reaches.
+    c: nozzle point at the start, d: direction, front(t): how far the nozzle has come."""
+    d = norm(u2(d)); sd = np.array([d[1], -d[0], 0.]); n1 = int(field * 2 * half * dens / 10.); k = 0
+    for i in range(n0 + n1):
+        first = i < n0; off = 1.2 + 9.5 * g.beta(1.5, 2.4); a0 = off if first else g.uniform(6., field); b0 = float(np.clip(g.normal(0, half * .5), -half, half)); tj = -g.uniform(.1, 2.) if first else None; P0 = u2(c) + d * a0 + sd * b0
+        if hyp(P0[0] - TREE[0], P0[1] - TREE[1]) < RT + 1.: continue
+        if not first: tj = next((t for t in np.arange(0, 6, .02) if front(t) + off >= a0), 99.)
+        z0 = LD * g.random() + .10; R0 = leafR(g); me = LIB['leaf'][g.integers(16)]; sc = g.uniform(.75, 1.2)
+        if tj > T[-1]: put(me, P0 + UP * (gz(*P0[:2]) + z0), R0, sc); continue
+        h = .5 + 2.2 * g.random() ** 1.5 + (g.uniform(2, 6.5) if g.random() < .22 else 0); per = .34 + .20 * math.sqrt(h); A = g.uniform(.4, 1.6); ph, w = g.uniform(0, 6.3), g.uniform(5, 13); ax = norm(sd * g.choice([-1, 1], p=[.2, .8]) + g.normal(0, .45, 3)); ms = []
+        for t in T:
+            q = max(0., t - tj); u = (q / per) % 1.; kk = int(q / per); hh = h * (.55 + .45 * math.sin(ph + 2.1 * kk)); x = a0 + (front(t) - (front(tj) if not first else 0.)) + A * math.sin(2 * math.pi * q / per) * min(1, q * 3) * .6; y = b0 + min(1, q) * (.7 * math.sin(1.9 * q + ph) + .3 * math.sin(5.1 * q + 2 * ph)); p = u2(c) + d * x + sd * y; p[2] = gz(p[0], p[1]) + z0 + hh * 4 * u * (1 - u); ms.append(M4(p, rot(ax, w * q) @ R0) @ np.diag([sc] * 3 + [1]))
+        keyed(put(me), fr, ms)
 
 # ---------------------------------------------------------------- the yard for each shot
 def yard(shot, g):
@@ -139,13 +141,12 @@ def rake_pull(w, t, per=1.55):
 def crew_work(T, fr, g):
     """Shot 6: blower in front, rake behind, the tarp on its way to the truck."""
     A0 = u2(C6) + F6 * 38 + R6 * 5.5; da = norm(-R6 * .93 - F6 * .36); w = Worker('a', 'blower'); B = w.B; N = []
-    def body(t): return .42 * t
+    def body(t): return .27 * t
     for t, f in zip(T, fr):
-        on_path(B, A0, da, body(t)); sw = math.sin(t * 2 * math.pi / 1.7 + .6); tip = np.array([-.10 + .52 * sw, -1.05 - .06 * abs(sw), .20 + .02 * math.sin(t * 9)])
+        on_path(B, A0, da, body(t)); sw = math.sin(t * 2 * math.pi / 1.7 + .6); tip = np.array([-.12 + .46 * sw, -1.00 - .05 * abs(sw), .03 + .02 * math.sin(t * 9)])
         def arms(B, a, s): r, n, d = wand_hold(w, tip, (0, 0, -.03)); l, el = C7.swing(B, 'l', a, .35); N.append((B.w(n), norm(B.M[:3, :3] @ (d * [1, 1, .25])))); return (l, r), (el, np.array([-.6, 1, -.2]))
-        C7.walk(B, body(t), arms, step=.42, look=(16, 9 * sw, 0), lean=5.); w.wear(); B.key(f)
-    w.done(fr); t0 = T[0]; jet = lambda t: N[min(len(N) - 1, max(0, int(round((t - t0) * FPS))))]
-    c = N[0][0]; dd = u2(da); sd = np.array([dd[1], -dd[0], 0]); n = 4200; a, b = 1 + 34 * g.random(n) ** 1.1, g.normal(0, 8.5, n); P = np.array([u2(c) + dd * x + sd * y for x, y in zip(a, b)]); ok = (hyp(P[:, 0] - TREE[0], P[:, 1] - TREE[1]) > RT + 1) & (P[:, 0] < 43); P, a_ = P[ok], a[ok]; P[:, 2] = ground(P[:, 0], P[:, 1]) + .12 + (LD + .9 * np.exp(-((a_ - 7) / 5) ** 2)) * g.random(len(P)); blown(P, jet, T, fr, g)
+        C7.walk(B, body(t), arms, step=.33, look=(16, 9 * sw, 0), lean=5.); w.wear(); B.key(f)
+    w.done(fr); c = N[1][0]; wave(c, da, lambda t: 10 * body(t), T, fr, g)
     # rake
     p = u2(C6) + F6 * 50 + R6 * 10.5; w = Worker('b', 'rake'); B = w.B; d = norm(-R6 * .62 - F6 * .78)
     for t, f in zip(T, fr): on_path(B, p, d, 0); rake_pull(w, t + .3); B.key(f)

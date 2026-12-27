@@ -14,8 +14,11 @@ def eyelids(a, t):
     if k <= 0: return a
     k = k * k * (3 - 2 * k); e = 1.35 * (1 - k) * (1 - .35 * ((x - W / 2) / (W / 2)) ** 2); m = np.clip((np.abs(yy - .12 * k) - e) / .16 + .5, 0, 1)[..., None]; return a * (1 - m) * (1 - .5 * k * m) + m * np.array([.115, .012, .010], np.float32)
 rgba = lambda p: np.asarray(Image.open(f'{HERE}/cards/{p}.png').convert('RGBA'), np.float32) / 255
+def shade(c):
+    """Soft blue-grey shadow behind a caption: white words need it on bright snow."""
+    al = Image.fromarray((c[..., 3] * 255).astype(np.uint8)); b = np.asarray(al.filter(ImageFilter.GaussianBlur(26)), np.float32) / 255 * 1.15 + np.asarray(al.filter(ImageFilter.GaussianBlur(7)), np.float32) / 255 * .45; b = np.clip(b, 0, .52)[..., None]; A = c[..., 3:]; o = A + b * (1 - A); rgb = (c[..., :3] * A + np.array([.05, .08, .13], np.float32) * b * (1 - A)) / np.maximum(o, 1e-4); return np.concatenate([rgb, o], -1).astype(np.float32)
 over = lambda a, c, k, dy=0: (lambda q, m: a * (1 - m) + q[..., :3] * m)(*(lambda q: (q, q[..., 3:] * k))(np.roll(c, int(dy), 0)))
-caps = [(at, min([at + max(b - a, .9) + .25] + [k - .14 for k in BLINKS if at < k]), rgba('cap%d' % i)) for i, (a, b, at, x_) in enumerate(LINES) if x_ and not NOCAP]; card = rgba('end'); ss = lambda t, a, b: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, (t - a) / (b - a))))
+caps = [(at, min([at + max(b - a, .9) + .25] + [k - .14 for k in BLINKS if at < k]), shade(rgba('cap%d' % i))) for i, (a, b, at, x_) in enumerate(LINES) if x_ and not NOCAP]; card = rgba('end'); ss = lambda t, a, b: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, (t - a) / (b - a))))
 def load(i): return Image.open('%s/s%d_%04d.png' % (src, *name(i))).convert('RGB').resize((W, H), Image.LANCZOS)
 pipe = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wav, '-af', 'volume=0dB', '-c:v', 'libx264', '-crf', '21', '-maxrate', '14M', '-bufsize', '28M', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE); last = None; g0 = [np.clip(r.normal(size=(H // 2, W // 2)), -3, 3).repeat(2, 0).repeat(2, 1) * .55 + r.normal(size=(H, W)) * .6 for _ in range(7)]
 for i in range(n):

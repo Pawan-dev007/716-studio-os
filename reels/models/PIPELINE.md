@@ -11,12 +11,19 @@ Each model has to pass its step before the next one starts. Nothing goes into an
 7. Model sheet and turntable. This is what gets approved.
 8. Only then: blocking, spline, polish, lighting, render, compositing, sound.
 
-## Order of models
-1. Squirrel (Biscuit and Gary share it, with different coats)
-2. Rose
-3. The 716 crew and Dave
-4. The truck
-5. The street: houses, trees, snow
+## Asset breakdown
+Everything on screen is built to the squirrel's standard: real photos, real sizes, a clean mesh, layered materials, checked up close. The user asked for this for "each and everything" on 2026-12-27.
+
+| Group | Models | Needed from |
+|---|---|---|
+| Animals | Biscuit; Gary (same body, different coat and scruffier ears); baby Biscuit | Episode 1; baby in 10 |
+| People | Rose, Dave, three 716 crew; Annie, Frank in the photo | Episode 1; Annie in 11, Frank in 10 |
+| Vehicles | Green and white 716 truck with a plow and salt spreader; parked neighborhood cars; city plow; loader | Episode 1; city plow in 4, loader in 5 |
+| Places | Dave's house, Rose's house and porch, the houses along the street, back yard with patio, fire pit, wall and fence, corner store lot | Episode 1; store in 5 |
+| Nature | The big oak with Biscuit's hole, street trees, shrubs, grass tips, leaves, snow in four states (thin, fresh, plowed, icy) | Episode 1 |
+| Props | Acorn, bird feeder and seed, blow-up snowman, Christmas lights, ladder, lamp post, mailbox, shovels, snow blower, salt bags | Episode 1 |
+
+Order: Biscuit and Gary, Rose, the crew and Dave, the truck, the two main houses, the oak and the snow, then the props. Each one gets a model sheet and a turntable.
 
 ## Squirrel
 - `anatomy.py` skeleton, muscles, carved face, hands and feet. Real fox squirrel sizes.

@@ -53,7 +53,8 @@ class Body:
             if (np.cross(flex, Rh @ f0) @ (Rh @ pn0)) < 0: flex = -flex
             for j, fg in enumerate(('index', 'middle', 'ring', 'pinky')):
                 for n in (1, 2, 3): s.fk(f'{fg}_0{n}_{k}', rot(flex, R_(cv * (.72, 1.05, .75)[n - 1] * (1 + .06 * j))))
-            for n in (1, 2, 3): s.fk(f'thumb_0{n}_{k}', rot(nz(Rh @ (f0 * .75 + pn0 * -.2)) * 1., R_(cv * .22 * sg * (1 if n < 3 else .6))) @ rot(flex, R_(cv * .20)))
+            if getattr(s, 'thumb_up', None) == k: q = nz(Rh @ pn0); q = q if np.cross(q, Rh @ f0) @ np.asarray(hd[3], float) > 0 else -q; s.fk(f'thumb_01_{k}', rot(q, R_(55)))
+            for n in (1, 2, 3): getattr(s, 'thumb_up', None) == k or s.fk(f'thumb_0{n}_{k}', rot(nz(Rh @ (f0 * .75 + pn0 * -.2)) * 1., R_(cv * .22 * sg * (1 if n < 3 else .6))) @ rot(flex, R_(cv * .20)))
         s.write(); return gap
     def write(s):
         A = {}

@@ -10,7 +10,7 @@ from mathutils import Matrix
 FPS = 24
 SHOTS = {1: (0., 5.4), 2: (5.4, 4.6), 3: (10., 1.4), 4: (11.4, 2.4), 5: (13.8, 2.8), 6: (16.6, 6.4), 7: (23., 6.4), 8: (29.4, 4.), 9: (33.4, 1.8), 10: (35.2, 6.8), 11: (42., 4.4), 12: (46.4, 2.6), 13: (49., 3.6), 14: (52.6, 4.4)}
 AIRS = {**{k: 'dawn' for k in range(1, 9)}, 9: 'late', 10: 'late', 11: 'sun', 12: 'sun', 13: 'sun', 14: 'sun'}; SUNP = {'dawn': (189, 1, .0), 'late': (189, 3, .25), 'sun': (189, 8, 3.4)}
-EXPO = {**{k: 2.0 for k in range(1, 9)}, 4: .6, 9: 1.4, 10: 1.35, 11: .55, 12: 1.35, 13: .35, 14: .9}; IRIS = {1: 2., 2: 2.4, 3: 2., 4: 1.6, 5: 2.4, 6: 2., 7: 2.8, 8: 4., 9: 2.4, 10: 3.5, 11: 2., 12: .9, 13: .8, 14: 1.6}
+EXPO = {**{k: 2.0 for k in range(1, 9)}, 4: .6, 9: 1.4, 10: 1.35, 11: .60, 12: 1.6, 13: .35, 14: .9}; IRIS = {1: 2., 2: 2.4, 3: 2., 4: 1.6, 5: 2.4, 6: 2., 7: 2.8, 8: 4., 9: 2.4, 10: 3.5, 11: 2., 12: .9, 13: 2., 14: 1.6}
 v3 = lambda a, z=0.: np.array([a[0], a[1], z], float); T0 = v3(TREE); F1 = norm(np.array([43., -140., 0.])); R1 = np.array([F1[1], -F1[0], 0.]); HZ = 34.; rt = lambda f: np.array([f[1], -f[0], 0.])
 def top(x, y):
     k = ST['holes']; ST['holes'] = []; z = hz(x, y); ST['holes'] = k; return z
@@ -26,7 +26,7 @@ def s1(t):
     for s in (-1, 1):
         push = sum(ss(t, a - .22, a) - ss(t, a + .05, a + .30) for a in HITS); a = c.at(s * .46, -.62, 1.55); b = C(3.55, .05) + R1 * s * .42 + UP * .1; q = lerp(a, b, push * .95) - UP * 1.0 * (1 - up_); d = norm(F1 + UP * (.25 + .5 * push) - R1 * s * .1); n = norm(UP - F1 * (.2 + .9 * push)); e = ss(t, 3.4, 4.3); q = lerp(q, C(5.0, -1.02) + R1 * s * .44, e); H_.append((q, norm(lerp(d, F1 - UP * .15, e)), norm(lerp(n, UP, e))))
     return c, H_, None
-def s2(t): lean = ss(t, .2, 1.4); squat = ss(t, 3.0, 3.6); wig = math.sin(t * 15) * ss(t, 3.3, 3.5) * (1 - ss(t, 4.2, 4.5)); p = C(3.1 + 1.0 * lean - .5 * squat, .05 - .28 * squat) + R1 * .07 * wig; f = norm(LAMP_T - p) + UP * (-.10 + .10 * lean) + jig(t, 1, .012); return Cam(p, f, roll=.05 * wig + .03 * wob(t, 4, .8), lens=float(lerp(23, 30, ss(t, .3, 3.2))), focus=70.), [(C(4.86 + .08 * s, -.98) + R1 * s * .42, norm(F1 - R1 * s * .1 - UP * .12), UP) for s in (-1, 1)], None
+def s2(t): lean = ss(t, .2, 1.4); squat = ss(t, 3.0, 3.6); wig = math.sin(t * 15) * ss(t, 3.3, 3.5) * (1 - ss(t, 4.2, 4.5)); p = C(3.1 + 1.0 * lean - .5 * squat, .05 - .28 * squat) + R1 * .07 * wig; f = norm(LAMP_T - p) + UP * (-.10 + .10 * lean) + jig(t, 1, .012); return Cam(p, f, roll=.05 * wig + .03 * wob(t, 4, .8), lens=float(lerp(23, 38, ss(t, .3, 3.4))), focus=70.), [(C(4.86 + .08 * s, -.98) + R1 * s * .42, norm(F1 - R1 * s * .1 - UP * .12), UP) for s in (-1, 1)], None
 LAMP_T = v3(LAMP, 17.); D0, D1 = 10., 16.
 def s3(t):
     u = min(1., max(0., (t - .22) / 1.0)); a, b = C(4.3, -.15), S(D0) + UP * .1; w = u * u * .55 + u * .45; p = lerp(a, b, u); p[2] = a[2] + 3.2 * u - (a[2] + 3.2 - b[2]) * u * u; f = norm(lerp(F1 + UP * .02, F1 * .75 - UP * 1., ss(u, .25, .95))); c = Cam(p, f + jig(t, 1, .03, 4), up=UP if u < .9 else UP, roll=.14 * math.sin(u * 5), lens=20, focus=20.); fly = ss(t, .2, .5); return c, [tuple(lerp(x, y, fly) for x, y in zip((c.at(s * .42, -.9, .9), norm(F1 - UP * .1), UP), (c.at(s * (.55 + .16 * math.sin(t * 9 + s)), -.55, 1.7), norm(c.f + c.u * .25 + c.r * s * .22), c.u))) for s in (-1, 1)], None
@@ -50,7 +50,7 @@ def truck8(t):
     if s < a0 + L: a = (s - a0) / R; return np.array([x - R * math.sin(a), y + R * (1 - math.cos(a)), 0]), math.pi - a
     return np.array([LANE, y + R + s - a0 - L, 0]), math.pi / 2
 LANE = 58.
-def s8(t): p = v3((1., 46.), top(1., 46.) + 1.7); T = truck8(t)[0]; k = ss(t, .35, 1.15); a = lerp(v3((40, -80), 10), T + [0, 14, 9], k); up_ = ss(t, 3.45, 3.95); rum = .006 * ss(t, 0, .4) * (1 + 1.5 * ss(t, 1.5, 3.4)); f = norm(a - p) + UP * .03 + np.array([noise(t * 31, 1.), noise(t * 31, 5.), noise(t * 31, 9.)]) * rum + jig(t, 1, .010); f = norm(lerp(f, norm(T0 - p) + UP * .5, up_)); return Cam(p, f, roll=.03 * wob(t, 4, .8) + .25 * math.sin(math.pi * up_), lens=float(lerp(30, 40, k)), focus=float(max(20, np.linalg.norm(a - p)))), None, None
+def s8(t): p = v3((1., 46.), top(1., 46.) + 2.3); T = truck8(t)[0]; k = ss(t, .35, 1.15); a = lerp(v3((40, -80), 10), T + [0, 14, 9], k); up_ = ss(t, 3.45, 3.95); rum = .006 * ss(t, 0, .4) * (1 + 1.5 * ss(t, 1.5, 3.4)); f = norm(a - p) + UP * .03 + np.array([noise(t * 31, 1.), noise(t * 31, 5.), noise(t * 31, 9.)]) * rum + jig(t, 1, .010); f = norm(lerp(f, norm(T0 - p) + UP * .5, up_)); return Cam(p, f, roll=.03 * wob(t, 4, .8) + .25 * math.sin(math.pi * up_), lens=float(lerp(lerp(30, 58, k), lerp(66, 24, up_), ss(t, 1.2, 3.4))), focus=float(max(20, np.linalg.norm(a - p)))), None, None
 A9 = norm(np.array([.80, -.60, 0.])); B9 = np.array([-A9[1], A9[0], 0.])
 def s9(t):
     z = 6. + 31. * (t / 1.8) ** .92; up, tl = bound(t * 1.3); sw = .9 * math.sin(t * 3.4); gzz = float(Y.ground(*TREE)); R = RT * (1 - .0035 * z) + .5; d = norm(A9 + B9 * sw / 4.6); p = T0 + d * (R + 1.05 + .14 * up) + UP * (z + gzz); f = UP - d * (.20 + .03 * tl) + B9 * .12 * math.cos(t * 3.4) + jig(t, 2, .03, 8); c = Cam(p, f, up=d, roll=.07 * math.sin(t * 6), lens=19, focus=9.)
@@ -59,10 +59,10 @@ def s9(t):
 E10 = np.array([1.5, 71., 37.2]); L10 = norm(np.array([.51, .86, .03]))
 def truck10(t): return np.array([LANE, -38. + 25. * t - .55 * t * t, 0]), math.pi / 2
 def s10(t):
-    T = truck10(t)[0] + [0, 6, 6]; w = np.array([20., 140., 3.]); k = ss(t, 2.9, 4.1); p = E10 + UP * .06 * math.sin(t * 2.6) + L10 * .5 * ss(t, .2, 1.); a = lerp(T, w, k); f = norm(a - p); f = norm(lerp(f, norm(f + UP * .10), k)) + jig(t, 1, .012); return Cam(p, f, roll=.03 * wob(t, 4, .7) + .05 * math.sin(math.pi * k), lens=float(lerp(23, 31, ss(t, 3.2, 5.6))), focus=float(np.linalg.norm(a - p))), [(E10 + L10 * (1.5 + .12 * s) + np.array([L10[1], -L10[0], 0]) * s * .38 - UP * 1.05, norm(L10 + np.array([.3, 0, 0]) * s), UP) for s in (-1, 1)], None
+    T = truck10(t)[0] + [0, 6, 6]; w = np.array([20., 140., 3.]); k = ss(t, 4.15, 5.1); T = lerp(T, np.array([LANE, -16., 0.]), ss(t, 1.7, 2.8)); p = E10 + UP * .06 * math.sin(t * 2.6) + L10 * .5 * ss(t, .2, 1.); a = lerp(T, w, k); f = norm(a - p); f = norm(lerp(f, norm(f + UP * .10), k)) + jig(t, 1, .012); return Cam(p, f, roll=.03 * wob(t, 4, .7) + .05 * math.sin(math.pi * k), lens=float(lerp(23, 31, ss(t, 4.3, 5.7))), focus=float(np.linalg.norm(a - p))), [(E10 + L10 * (1.5 + .12 * s) + np.array([L10[1], -L10[0], 0]) * s * .38 - UP * 1.05, norm(L10 + np.array([.3, 0, 0]) * s), UP) for s in (-1, 1)], None
 def run11(t): return 92. - 33. * t - 1.2 * math.sin(t * 3)
 def s11(t):
-    y = run11(t); x = 60.5 + 1.8 * math.sin(t * 1.7 + .4) - 10. * ss(t, 3.2, 4.4); vx = (1.8 * 1.7 * math.cos(t * 1.7 + .4) - 10. / 1.2 * (3.3 < t < 4.3)) / 33; up, tl = bound(t * 1.05); d = norm(np.array([vx, -1, 0])); p = np.array([x, y, .12 + 1.30 + .24 * up]); lk = ss(t, .85, 1.35) * (1 - ss(t, 2.05, 2.45)); w = v3(WB, 16.5); f = norm(lerp(d + UP * (-.02 + .05 * tl), norm(w - p), lk * .80)) + jig(t, 1, .022, 5); c = Cam(p, f, roll=.05 * math.sin(t * 6.6) + .03 * wob(t, 4, 2), lens=20, focus=float(lerp(16, 25, lk)))
+    y = run11(t); x = 60.5 + 1.8 * math.sin(t * 1.7 + .4) - 10. * ss(t, 3.2, 4.4); vx = (1.8 * 1.7 * math.cos(t * 1.7 + .4) - 10. / 1.2 * (3.3 < t < 4.3)) / 33; up, tl = bound(t * 1.05); d = norm(np.array([vx, -1, 0])); p = np.array([x, y, .12 + 1.30 + .24 * up]); lk = ss(t, .40, .95) * (1 - ss(t, 1.50, 1.90)); w = v3(WB, 16.5); f = norm(lerp(d + UP * (-.02 + .05 * tl), norm(w - p), lk * .80)) + jig(t, 1, .022, 5); c = Cam(p, f, roll=.05 * math.sin(t * 6.6) + .03 * wob(t, 4, 2), lens=20, focus=float(lerp(16, 25, lk)))
     def path(k): return np.array([x, y, .13]) + d * k, UP, d
     return c, [paws_gait(t * 1.05, s, path, 2.7, .7, .38, .6) for s in (-1, 1)], None
 WB = np.array([53.5, 26.]); WC = np.array([70.5, -4.])
@@ -81,7 +81,7 @@ def s13(t):
     return c, [(pos + c.r * s * .42 + c.u * .05 - c.f * .10, norm(-c.r * s * .8 + c.f * .42 + c.u * .22), norm(c.u * .85 + c.r * s * .5 - c.f * .1)) for s in (-1, 1)], (pos, RA)
 GA = norm(np.array([math.sin(math.radians(11)), math.cos(math.radians(11)), 0])); GP = np.array([104., -66., 0]); CG = GP - GA * 3.9
 def car14(t): return np.array([66. - 30. * t - 11. * t * t, -156., -.55])
-def s14(t): k = ss(t, 1.75, 2.3); k2 = ss(t, 1.6, 2.4); q = lerp(P13, CG, k2); p = v3(q, float(lerp(top(*q[:2]) + 1.8, top(*GP[:2]) + .80, ss(t, 2.0, 2.4))) + .8 * math.sin(math.pi * k2)); a = lerp(car14(t) + [6, 0, 9], GP + UP * (top(*GP[:2]) + .35), 0); f1 = norm(car14(t) + [4, 0, 8] - p); f2 = norm(GP + UP * (top(*GP[:2]) + .55) - p); ang = math.atan2(f1[0] * f2[1] - f1[1] * f2[0], f1 @ f2); f = rot(UP, ang * k) @ f1; f = norm(f * [1, 1, 0]) + UP * lerp(f1[2], f2[2], k) + jig(t, 1, .010); return Cam(p, f, roll=.10 * math.sin(math.pi * k) + .02 * wob(t, 4, .7), lens=float(lerp(26, 40, k)), focus=float(lerp(80, 3.8, k))), None, None
+def s14(t): k = ss(t, 1.75, 2.3); k2 = ss(t, 1.6, 2.4); q = lerp(P13, CG, k2); p = v3(q, float(lerp(top(*q[:2]) + 1.8, top(*GP[:2]) + .80, ss(t, 2.0, 2.4))) + 2.6 * math.sin(math.pi * k2)); a = lerp(car14(t) + [6, 0, 9], GP + UP * (top(*GP[:2]) + .35), 0); f1 = norm(car14(t) + [4, 0, 8] - p); f2 = norm(GP + UP * (top(*GP[:2]) + .55) - p); ang = math.atan2(f1[0] * f2[1] - f1[1] * f2[0], f1 @ f2); f = rot(UP, ang * k) @ f1; f = norm(f * [1, 1, 0]) + UP * lerp(f1[2], f2[2], k) + jig(t, 1, .010); return Cam(p, f, roll=.10 * math.sin(math.pi * k) + .02 * wob(t, 4, .7), lens=float(lerp(26, 40, k)), focus=float(lerp(80, 3.8, k))), None, None
 VIEW = {1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8, 9: s9, 10: s10, 11: s11, 12: s12, 13: s13, 14: s14}
 def squirrel(shot, T, sc):
     fr = [round(t * FPS) for t in T]; D = [VIEW[shot](max(0., t)) for t in T]; cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.sensor_width = 36; cd.clip_start, cd.clip_end = .02, 4000; keyed(cam, fr, [M4(c.p, c.mat()) for c, _, _ in D]); cd.dof.use_dof = True; cd.dof.aperture_blades = 7; cd.dof.aperture_fstop = IRIS[shot]
@@ -90,7 +90,7 @@ def squirrel(shot, T, sc):
         grip = shot == 13
         for i, s in enumerate((-1, 1)):
             h, f = hero.group(hero.paw(s, grip), 'hand'), hero.group(hero.forearm(s), 'arm'); mh, mf = [], []
-            for t, (c, Q, _) in zip(T, D): p, d, n = Q[i]; mh.append(M4(p, basis(norm(d), 0, norm(n)))); sh = E10 + np.array([L10[1], -L10[0], 0]) * s * .45 - L10 * 1.0 - UP * .5 if shot == 10 else c.at(s * .50, -1.35, .15) if shot in (1, 12) else c.at(s * .85, -1.5, .5) if shot == 13 else c.at(s * .55, -1.05, -.2); mf.append(M4(p, basis(norm(p - sh), 0, norm(n))))
+            for t, (c, Q, _) in zip(T, D): p, d, n = Q[i]; mh.append(M4(p, basis(norm(d), 0, norm(n)))); sh = E10 + np.array([L10[1], -L10[0], 0]) * s * .45 - L10 * 1.0 - UP * 1.5 if shot == 10 else c.at(s * .50, -1.35, .15) if shot in (1, 12) else c.at(s * .85, -1.5, .5) if shot == 13 else c.at(s * .55, -1.05, -.2); mf.append(M4(p, basis(norm(p - sh), 0, norm(n))))
             z = .92 if grip else 1.1; keyed(h, fr, [m @ np.diag([z] * 3 + [1]) for m in mh]); keyed(f, fr, [m @ np.diag([z, 1.05, z, 1]) for m in mf])
     if D[0][2] is not None: keyed(hero.group(hero.acorn(), 'acorn'), fr, [M4(*x[2]) @ np.diag([1.15] * 3 + [1]) for x in D])
     return fr, D
@@ -106,7 +106,7 @@ def spray(T, fr, g, n, src, t0, vel, size=(.05, .22), grav=30., drag=1.6, floor=
             if floor is not None and u > 0:
                 if stop is None and q[2] < floor(q): stop = (np.array([q[0], q[1], floor(q)]), th)
                 if stop: q, th = stop
-            ms.append(M4(q, rot(ax, th) @ R0) @ np.diag([s] * 3 + [1]))
+            ms.append(M4(q, rot(ax, th) @ R0) @ np.diag([s if t >= a - .001 else 1e-4] * 3 + [1]))
         keyed(put(lib[i % len(lib)]), fr, ms)
 def hidden(o, fr, on):
     """on(k) says if the object is drawn in key k."""
@@ -183,7 +183,7 @@ def smile(B, amt=1.):
 def crew11(T, fr, g):
     w = Folk('b'); B = w.B; k = smile(B, 1.1)
     for t, f in zip(T, fr):
-        w.place(WB, norm(np.array([.25, 1., 0])), 0.); y = run11(max(0, t)); q = np.array([60.5, y, 1.]) - v3(WB, 16.); loc = B.M[:3, :3].T @ q; yaw = math.degrees(math.atan2(loc[0], -loc[1])); pit = math.degrees(math.atan2(-loc[2], math.hypot(loc[0], loc[1]))); a = ss(t, .55, 1.05); stand_with(w, t, (6 + a * (min(48, pit) - 6), a * max(-62, min(62, yaw)), 0), .25 * a, 0, a * max(-20, min(20, yaw * .3))); B.key(f); k.value = ss(t, 1.0, 1.45); k.keyframe_insert('value', frame=f)
+        w.place(WB, norm(np.array([.25, 1., 0])), 0.); y = run11(max(0, t)); q = np.array([60.5, y, 1.]) - v3(WB, 16.); loc = B.M[:3, :3].T @ q; yaw = math.degrees(math.atan2(loc[0], -loc[1])); pit = math.degrees(math.atan2(-loc[2], math.hypot(loc[0], loc[1]))); a = ss(t, .25, .75); stand_with(w, t, (6 + a * (min(48, pit) - 6), a * max(-62, min(62, yaw)), 0), .25 * a, 0, a * max(-20, min(20, yaw * .3))); B.key(f); k.value = ss(t, .65, 1.05); k.keyframe_insert('value', frame=f)
     w.done(fr); w = Folk('c')
     for t, f in zip(T, fr): w.place(WC, norm(np.array([.9, -.45, 0])), 0.); scoop(w, (t / 2.3 + .2) % 1., .02); w.B.key(f)
     w.done(fr)
@@ -226,14 +226,19 @@ def plowed(T, fr, at, y0, y1, step=2.5):
     aft = ST['clear']; X = np.r_[np.arange(38., 94.01, .45)]; f1 = lambda x, y: H(x, y); ys = np.arange(y0, y1, step)
     front = [at(max(0., t)) for t in T]; tip = [p + 33. * np.array([math.cos(h), math.sin(h), 0]) for p, h in front]
     for y in ys:
-        yy = np.linspace(y - .15, y + step + .15, 9); ST['clear'] = None; a = N.field(X, yy, 'sb'); ST['clear'] = aft; b = N.field(X, yy, 'sa'); on = [q[1] < y + step * .5 + 1.0 or q[0] > 90 for q in tip]; hidden(a, fr, on); hidden(b, fr, [not k for k in on])
+        yy = np.linspace(y - .15, y + step + .15, 9); ST['clear'] = None; a = N.field(X, yy, 'sb'); ST['clear'] = aft; b = ramp(X, yy); on = [q[1] < y + step * .5 + 1.0 or q[0] > 90 for q in tip]; hidden(a, fr, on); hidden(b, fr, [not k for k in on])
+def ramp(X, yy):
+    """A plowed slice. Its leading end slopes down, so the pile grows with the blade and never shows a hollow edge."""
+    A = [(y, H(X, 0 * X + y)) for y in yy]; e = A[-1][1]; lo = np.minimum(e, 3.5)
+    for k in range(1, 9): y = yy[-1] + k * 1.0; A.append((y, np.minimum(e + (lo - 4. - e) * ss(k / 8, 0, 1), H(X, 0 * X + y) - .10)))
+    return put(mesh('sa', np.stack([np.stack([X, 0 * X + y, z], -1) for y, z in A]).reshape(-1, 3), geo.grid_faces(len(A), len(X)), 'snow'))
 def cab(T, fr, m, look=0.):
     w = Folk('a', False); B = w.B; M0 = M4(np.array([.13, -.42, .0]), rot(UP, -math.pi / 2)); dz = 1.06 - B.H
     for t, f, R in zip(T, fr, m): B.M = R @ M0; B.rig.matrix_world = Matrix(B.M.tolist()); B.pose(hip=(0, 0, dz), hrot=(-8, 0, 0), bend=(6, 0, 0), look=(2, look, 0), feet=[((.12, -.80, .50), 0, 4), ((-.12, -.78, .50), 0, -4)], hands=[('grip', (.17, -.47, 1.40), (-.3, .1, 1)), ('grip', (-.17, -.47, 1.40), (.3, .1, 1))], elbows=[np.array([.6, .1, -1]), np.array([-.6, .1, -1])]); B.key(f)
 
 # ---------------------------------------------------------------- build
 def build(shot):
-    g = np.random.default_rng(170 + shot); T = [i / FPS for i in range(-1, int(round(SHOTS[shot][1] * FPS)) + 2)]; N.AIR = AIRS[shot]; az, el, en = SUNP[N.AIR]; az, el = math.radians(az), math.radians(el); mats.SUN = (math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)); mats.FOGK = {'dawn': .45, 'late': .35, 'sun': .30}[N.AIR]
+    g = np.random.default_rng(170 + shot); T = [i / FPS for i in range(-1, int(round(SHOTS[shot][1] * FPS)) + 2)]; N.AIR = AIRS[shot]; az, el, en = SUNP[N.AIR]; az = {11: 184, 13: 193, 14: 193}.get(shot, az); az, el = math.radians(az), math.radians(el); mats.SUN = (math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)); mats.FOGK = {'dawn': .45, 'late': .35, 'sun': .30}[N.AIR]
     ST.update(clear=None, walk=None, holes=[]); sc = world.reset(shot, (), en); bpy.data.lights['sun'].color = (1., .62, .34); bpy.data.lights['sun'].angle = .03
     if N.AIR == 'sun': ST['clear'] = (43.6, 76.6, -127., 186.); ST['walk'] = N.WALK
     if shot == 6: ST['holes'] = []
@@ -260,9 +265,9 @@ def build(shot):
         if shot == 8: spray(T, fr, g, 60, lambda i: D[0][0].at(g.uniform(-3, 3), g.uniform(2, 5), g.uniform(2.5, 7)), lambda i: g.uniform(.1, .5) if i < 34 else g.uniform(1.4, 1.8), lambda i: g.normal(0, .8, 3), (.03, .13), floor=lambda q: hz(q[0], q[1]) + .03)
         if shot == 10: limb(g); crew10(T, fr, g)
     if shot == 9: N.yard(8., 40., 6, .5, True, .8, neigh=False); fr, D = squirrel(9, T, sc); amber(T, fr, (58., 20., 22.))
-    if shot == 11: N.yard(60., 20., 16.8, .28, False, 0., 80., stepsn=0.); fr, D = squirrel(11, T, sc); crew11(T, fr, g); lorry(T, fr, lambda t: (np.array([-28., -151., -.6]), math.pi), g, .5, False, False, False); N.dust and edge(g)
-    if shot == 12: ST['holes'] = [(DIG[0], DIG[1], 1.75, 14.)]; N.yard(DIG[0], DIG[1], 7, .12, False, 0., stepsn=0., neigh=False); ST['holes'] = []; fr, D = squirrel(12, T, sc); dig(T, fr, g)
-    if shot in (13, 14): N.yard(P13[0], P13[1], 9, .16, False, 0., stepsn=0.); clods(g, v3(P13, 0), 10., 120, (.05, .40)); fr, D = squirrel(shot, T, sc)
+    if shot == 11: N.yard(60., 20., 16.8, .28, False, 0., 80., stepsn=0.); fr, D = squirrel(11, T, sc); bpy.data.objects['sun'].visible_glossy = False; old = set(bpy.data.objects); crew11(T, fr, g); lk_ = bpy.data.collections.new('crewlight'); [lk_.objects.link(o) for o in set(bpy.data.objects) - old]; q_ = light('AREA', (62., 60., 26.), (1., .93, .86), 26000., 1., (WB[0], WB[1], 14.)); q_.data.size = 22.; q_.light_linking.receiver_collection = lk_; lorry(T, fr, lambda t: (np.array([-28., -151., -.6]), math.pi), g, .5, False, False, False); N.dust and edge(g)
+    if shot == 12: ST['holes'] = [(DIG[0], DIG[1], 1.75, 14.), (*(v3(DIG) - F12 * 1.9 + R12 * 1.4)[:2], 2.2, 14.), (*(v3(DIG) - F12 * 2.6)[:2], 2.4, 14.)]; N.yard(DIG[0], DIG[1], 7, .12, False, 0., stepsn=0., neigh=False); ST['holes'] = []; fr, D = squirrel(12, T, sc); dig(T, fr, g)
+    if shot in (13, 14): N.yard(P13[0], P13[1] - 6, 17, .22, False, 0., stepsn=0., extra_x=np.arange(60, 68, .3)); clods(g, v3(P13, 0), 13., 700, (.03, .42)); fr, D = squirrel(shot, T, sc)
     if shot == 14:
         c = N.suv(0.); keyed(c, fr, [M4(car14(max(0, t)), rot(UP, -math.pi / 2)) for t in T]); N.suv(1.).location = (116., 60., 1.); G_ = N.gary(); z = top(*GP[:2]); yaw = math.atan2(-GA[0], GA[1]); up_ = lambda t: ss(t, 2.35, 2.6) - ss(t, 3.75, 4.05); keyed(G_, fr, [M4(GP + UP * (z - .62 + .95 * up_(t) + .05 * math.sin(math.pi * ss(t, 2.45, 2.95))), rot(UP, yaw + .5 * (ss(t, 2.75, 2.95) - ss(t, 3.15, 3.35))) @ rot((0, 1, 0), .10 * ss(t, 3.3, 3.5))) for t in T])
         for a, n in ((2.38, 90), (3.92, 40)): spray(T, fr, g, n, lambda i: GP + UP * (z + .05) + np.array([math.cos(i * 2.4), math.sin(i * 2.4), 0]) * .35, lambda i: a + g.uniform(0, .08), lambda i: np.array([math.cos(i * 2.4), math.sin(i * 2.4), 0]) * g.uniform(.6, 3.) + UP * g.uniform(3, 9), (.02, .12), floor=lambda q: hz(q[0], q[1]) + .02)
@@ -274,14 +279,14 @@ def clods(g, c, r, n, s=(.02, .10)):
     for _ in range(n): a, q = g.uniform(0, 6.28), r * math.sqrt(g.random()); x, y = c[0] + q * math.cos(a), c[1] + q * math.sin(a); z = s[0] + (s[1] - s[0]) * g.random() ** 3; put(L[g.integers(6)], (x, y, hz(x, y) + z * .3), basis(norm(g.normal(size=3))), z)
 def plug(T, fr, g):
     """Snow packed in the opening. It glows blue, gives a little with every push, then goes."""
-    L = chunks(8, 'snowg')
+    L = chunks(8, 'snowcg')
     for i in range(520):
         a, r, d = g.uniform(0, 6.28), 1.55 * math.sqrt(g.random()), g.uniform(3.6, 4.35); p = C(d) + R1 * r * math.cos(a) + UP * r * math.sin(a); sz = g.uniform(.16, .36); ax = norm(g.normal(size=3)); w = g.uniform(2, 9); R0 = basis(norm(g.normal(size=3))); near = max(0., 1 - r / 1.5); t0 = OUT - .02 + .16 * (1 - near) + g.uniform(0, .05); stay = r > 1.12 and g.random() < .8; v = F1 * g.uniform(6, 17) + R1 * math.cos(a) * g.uniform(1, 6) + UP * (math.sin(a) * 4 + g.uniform(0, 5)); ms = []
         for t in T: give = sum(.16 * near * ss(t, h - .06, h + .02) for h in HITS[:2]); u = 0 if stay else max(0., t - t0); ms.append(M4(p + F1 * give + v * u - UP * 15 * u * u, rot(ax, w * u) @ R0) @ np.diag([sz] * 3 + [1]))
         keyed(put(L[(i % 4) * 2]), fr, ms)
     n = 40; q = geo.tube([C(4.36), C(4.40)], [1.75, .01], n); o = put(mesh('back', q[0], q[1], 'snowg')); hidden(o, fr, [t < OUT for t in T]); spray(T, fr, g, 70, lambda i: C(3.6) + R1 * g.uniform(-.9, .9) + UP * g.uniform(-.6, .9), lambda i: HITS[i % 3] + g.uniform(0, .05), lambda i: -F1 * g.uniform(.5, 4) + R1 * g.normal(0, 1.2) + UP * g.uniform(-1, 2), (.02, .07), 22.)
 def pop(T, fr, g, D):
-    c = S(D0); L = chunks(6); spray(T, fr, g, 190, lambda i: c + np.array([math.cos(i * 2.4), math.sin(i * 2.4), 0]) * g.uniform(.2, 1.1) - UP * .1, lambda i: .20 + g.uniform(0, .10), lambda i: np.array([math.cos(i * 2.4), math.sin(i * 2.4), 0]) * g.uniform(1, 7) + F1 * 1.5 + UP * g.uniform(6, 19), (.03, .26), floor=lambda q: hz(q[0], q[1]) + .03, lib=L); clods(g, c, 8., 50)
+    c = S(D0); L = chunks(6); spray(T, fr, g, 190, lambda i: c + np.array([math.cos(i * 2.4), math.sin(i * 2.4), 0]) * g.uniform(.2, 1.1) - UP * .1, lambda i: .20 + g.uniform(0, .10), lambda i: np.array([math.cos(i * 2.4), math.sin(i * 2.4), 0]) * g.uniform(1, 7) + F1 * 1.5 + UP * g.uniform(6, 19), (.02, .13), floor=lambda q: hz(q[0], q[1]) + .03, lib=L); clods(g, c, 8., 50)
     for i in range(26):                              # snow left on the nose, shaken off
         r, u = g.uniform(-.34, .34), -.40 - .10 * g.random(); t0 = .98 + g.uniform(0, .35) if i % 4 else 99; v = g.normal(0, 4, 3) + UP * 2; s = g.uniform(.03, .10); R0 = basis(norm(g.normal(size=3))); keyed(put(L[i % 6]), fr, [M4(cm.at(r, u - .16 * abs(r), .72) + (lambda q: v * q - UP * 15 * q * q)(max(0, t - t0)), cm.mat() @ R0) @ np.diag([s] * 3 + [1]) for t, (cm, _, _) in zip(T, D)])
 def under(sc, T, g):
@@ -295,7 +300,7 @@ def under(sc, T, g):
         p = g.normal(size=3); p = p / np.linalg.norm(p) * g.uniform(.9, 2.3); s = .012 + .075 * g.random() ** 3; v = np.array([*g.normal(0, .10, 2), -g.uniform(.10, .45)]); kick = g.normal(0, 1.2, 3) - UP * 1.4; ax = norm(g.normal(size=3)); w = g.uniform(.3, 2.); keyed(put(L[i % 8]), fr, [M4(p + v * t + kick * (1 - math.exp(-3.2 * max(0, t))) / 3.2 + UP * .5, rot(ax, w * t)) @ np.diag([s] * 3 + [1]) for t in T])
     sc.frame_end = fr[-1]; return sc
 def amber(T, fr, p):
-    for k in (0, 1): o = light('SPOT', (0, 0, 0), (1., .42, .04), 9e5, 8., None, 62); o.data.spot_blend = .8; keyed(o, fr, [M4(p, rot(UP, t * 2 * math.pi * 1.05 + math.pi * k + 1.2) @ rot((1, 0, 0), math.pi / 2)) for t in T])
+    for k in (0, 1): o = light('SPOT', (0, 0, 0), (1., .42, .04), 1.3e5, 8., None, 62); o.data.spot_blend = .8; keyed(o, fr, [M4(p, rot(UP, t * 2 * math.pi * 1.05 + math.pi * k + 1.2) @ rot((1, 0, 0), math.pi / 2)) for t in T])
 def limb(g):
     y = np.linspace(-12.6, 20, 100); X = np.array([L10[1], -L10[0], 0.]); P = E10 - UP * 1.80 + L10 * y[:, None] - X * (.05 * np.clip(y, 0, 99) ** 2)[:, None] - UP * (.95 * np.log1p(np.exp((y - 1.7) * 2.2)) / 2.2)[:, None]; R = np.interp(y, [-12.6, 0, 20], [1.9, .80, .2]); q = geo.tube(P, R, 40, lambda a, s_, r: r * (.12 * noise(np.cos(a) * 2, np.sin(a) * 2, s_ * .5) + .08 * np.abs(noise(np.cos(a) * 6, np.sin(a) * 6, s_ * .4)))); put(mesh('limb', q[0], q[1], 'bark', q[2])); u, v = np.meshgrid(np.linspace(-1, 1, 24), np.arange(len(y)), indexing='ij'); h = (1 - np.abs(u) ** 2.4) * np.interp(y, [-12.6, 0, 20], [.6, .40, .16])[v] * (1 + .35 * noise(y[v] * .6, u, 2.)); press = np.exp(-((y[v] - 1.6) / .55) ** 2) * .75; Q = P[v] + X * (u * R[v] * .86)[..., None] + UP * (np.sqrt(np.clip(1 - (u * .86) ** 2, 0, 1)) * R[v] + h * (1 - press))[..., None]; put(mesh('limbsnow', Q.reshape(-1, 3), geo.grid_faces(24, len(y)), 'snow'))
 def edge(g):
@@ -303,7 +308,7 @@ def edge(g):
     for _ in range(420): side = g.random() < .5; x = (44.6 + g.exponential(1.0)) if side else (75.4 - g.exponential(1.0)); y = g.uniform(-110, 110); s = .06 + .55 * g.random() ** 3; put(L[g.integers(8)], (x, y, .12 + s * .4), basis(norm(g.normal(size=3))), s)
     for _ in range(260): s = .02 + .10 * g.random() ** 2; put(L[g.integers(8)], (g.uniform(45, 75), g.uniform(-90, 95), .12 + s * .3), basis(norm(g.normal(size=3))), s)
 def dig(T, fr, g):
-    c = v3(DIG, .15); a = hero.group(hero.acorn(), 'acorn'); a.matrix_world = Matrix((M4(c + UP * .36 - F12 * .1, basis(norm(np.array([-.6, .5, -.12])), .4) @ rot((1, 0, 0), -math.pi / 2)) @ np.diag([1.15] * 3 + [1])).tolist()); L = chunks(8); n = 230
+    c = v3(DIG, .15); a = hero.group(hero.acorn(), 'acorn'); a.matrix_world = Matrix((M4(c + UP * .36 - F12 * .1, basis(norm(np.array([-.6, .5, -.12])), .4) @ rot((1, 0, 0), -math.pi / 2)) @ np.diag([1.15] * 3 + [1])).tolist()); L = chunks(8); n = 420
     q = np.linspace(-1.5, 1.5, 60); X, Y_ = np.meshgrid(q, q, indexing='ij'); r = np.hypot(X, Y_); put(mesh('soil', np.stack([c[0] + X, c[1] + Y_, .22 + .10 * noise(X * 2, Y_ * 2, 1.) + .05 * noise(X * 7, Y_ * 7, 2.) - .5 * np.clip(r - 1.15, 0, 1)], -1).reshape(-1, 3), geo.grid_faces(60, 60), 'dirt'))
     for i in range(n):
-        th, rr = g.uniform(0, 6.28), 1.45 * math.sqrt(g.random()); lay_ = i / n; p = c + np.array([rr * math.cos(th), rr * math.sin(th), .15 + 2.4 * lay_ * (1 - .25 * rr)]); fr_ = (p - c) @ -F12; k = np.clip(.62 * (1 - lay_) + .30 * (1 - (fr_ + 1.4) / 2.8), 0, .97); t0, side = SC[int(k * len(SC))]; t0 += .03 + g.uniform(0, .10); v = -F12 * g.uniform(1.5, 7.) + R12 * side * g.uniform(2, 8.) + UP * g.uniform(1, 7); ax = norm(g.normal(size=3)); w = g.uniform(4, 13); R0 = basis(norm(g.normal(size=3))); s = g.uniform(.12, .34); keyed(put(L[i % 8]), fr, [M4(p + (lambda u: v * (1 - math.exp(-1.8 * u)) / 1.8 - UP * 10 * u * u)(max(0, t - t0)), rot(ax, w * max(0, t - t0)) @ R0) @ np.diag([s] * 3 + [1]) for t in T])
+        th, rr = g.uniform(0, 6.28), 1.45 * math.sqrt(g.random()); lay_ = i / n; p = c + np.array([rr * math.cos(th), rr * math.sin(th), .15 + 2.4 * lay_ * (1 - .25 * rr)]); fr_ = (p - c) @ -F12; k = np.clip(.62 * (1 - lay_) + .30 * (1 - (fr_ + 1.4) / 2.8), 0, .97); t0, side = SC[int(k * len(SC))]; t0 += .03 + g.uniform(0, .10); v = -F12 * g.uniform(1.5, 7.) + R12 * side * g.uniform(2, 8.) + UP * g.uniform(1, 7); ax = norm(g.normal(size=3)); w = g.uniform(4, 13); R0 = basis(norm(g.normal(size=3))); s = .07 + .17 * g.random() ** 2; keyed(put(L[i % 8]), fr, [M4(p + (lambda u: v * (1 - math.exp(-1.8 * u)) / 1.8 - UP * 10 * u * u)(max(0, t - t0)), rot(ax, w * max(0, t - t0)) @ R0) @ np.diag([s] * 3 + [1]) for t in T])

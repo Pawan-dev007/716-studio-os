@@ -9,15 +9,16 @@ from mathutils import Matrix
 UP = np.array([0, 0, 1.]); SM = lambda a, b, t: (lambda q: q * q * (3 - 2 * q))(np.clip((np.asarray(t, float) - a) / (b - a), 0, 1)); D = 5.; LAMP = np.array([38., -80.])
 ST = dict(clear=None, walk=None, holes=[], mound=0.)       # clear: (x0, x1, y0, y1) plowed; walk: how far along the shoveled walk is
 def lumps(x, y): return .85 * np.abs(noise(x / 1.9, y / 1.9, 7.)) + .55 * noise(x / 4.3, y / 4.3, 2.) + .22 * np.abs(noise(x / .8, y / .8, 3.)) + .05 * noise(x / .3, y / .3, 9.)
+def soft(x, y): return .75 * np.abs(noise(x / 3.4, y / 3.4, 7.)) + .45 * noise(x / 6.5, y / 6.5, 2.) + .16 * np.abs(noise(x / 1.3, y / 1.3, 3.)) + .04 * noise(x / .45, y / .45, 9.)
 WALK = [((-1., 11.), (131., 146.)), ((10., 46.), (131., 141.))]                                  # from the steps, then across to the drive
 def H(x, y):
-    x, y = np.asarray(x, float), np.asarray(y, float); r = np.hypot(x - TREE[0], y - TREE[1]); fine = .07 * noise(x / 1.5, y / 1.5, 4.) + .025 * noise(x / .45, y / .45, 1.); L = lumps(x, y)
+    x, y = np.asarray(x, float), np.asarray(y, float); r = np.hypot(x - TREE[0], y - TREE[1]); fine = .07 * noise(x / 1.5, y / 1.5, 4.) + .025 * noise(x / .45, y / .45, 1.); L = lumps(x, y); W_ = soft(x, y)
     d = D * (1 + .13 * noise(x / 34, y / 34, 1.) + .07 * noise(x / 11, y / 11, 4.)) + fine - 2.0 * np.exp(-np.maximum(r - RT, 0) / 1.6); d = d + 3.4 * np.exp(-((x - LAMP[0]) ** 2 + (y - LAMP[1]) ** 2) / 90.); h = Y.ground(x, y) + d
-    st = SM(-124, -129, y); ruts = sum(np.exp(-((y - c + .8 * noise(x / 25, 3.)) / 2.2) ** 2) for c in (-153, -170, -205, -222)); h = h * (1 - st) + st * (-.9 + .55 + .22 * L - .5 * ruts + .05 * fine); h = h + (4.6 + 1.1 * L) * np.exp(-((y + 119) / 5.) ** 2) * (1 - .35 * SM(43, 48, x) * SM(77, 72, x))
+    st = SM(-124, -129, y); ruts = sum(np.exp(-((y - c + .8 * noise(x / 25, 3.)) / 2.2) ** 2) for c in (-153, -170, -205, -222)); h = h * (1 - st) + st * (-.9 + .55 + .22 * L - .5 * ruts + .05 * fine); h = h + (4.6 + 1.5 * W_) * np.exp(-((y + 119) / 5.) ** 2) * (1 - .35 * SM(43, 48, x) * SM(77, 72, x))
     if ST['clear']:
         x0, x1, y0, y1 = ST['clear']; e = .55 * noise(x / 1.4, y / 1.4, 5.) + .3 * noise(x / 5., y / 5., 8.); c = SM(x0 - .25 + e, x0 + .45 + e, x) * SM(x1 + .4 + e, x1 - 1.4 + e, x) * SM(y0 - 2, y0 + 1, y + e) * SM(y1 + 1.2, y1 - .6, y + e)
         film = .115 + .11 * noise(x / .55, y / 16., 2.) + .10 * noise(x / 2.4, y / 3.2, 6.) - .045 + .5 * np.exp(-((x - x0) / 1.1) ** 2) * np.abs(L) + .6 * np.exp(-((x - x1) / 1.5) ** 2) * np.abs(L); h = h * (1 - c) + c * film
-        k = SM(y0 - 6, y0 + 4, y) * SM(y1 + 6, y1 - 2, y); h = h + k * (1 - c) * ((ST.get('right', 5.5) + 1.2 * L) * np.exp(-((x - x1 - 6.5) / 4.6) ** 2) + (.9 + .6 * L) * np.exp(-((x - x0 + 1.6) / 1.5) ** 2)); h = h + (4.5 + 1.1 * L) * np.exp(-((x - x1 - 8) / 6) ** 2 - ((y + 98) / 16) ** 2) * ST.get('corner', 1.)
+        k = SM(y0 - 6, y0 + 4, y) * SM(y1 + 6, y1 - 2, y); h = h + k * (1 - c) * ((ST.get('right', 5.5) + 1.9 * W_) * np.exp(-((x - x1 - 6.5) / 4.6) ** 2) + (.9 + .7 * W_) * np.exp(-((x - x0 + 1.6) / 1.5) ** 2)); h = h + (4.5 + 1.6 * W_) * np.exp(-((x - x1 - 8) / 6) ** 2 - ((y + 98) / 16) ** 2) * ST.get('corner', 1.)
     if ST['walk']:
         for (a, b), (p, q) in ST['walk']:
             e = .3 * noise(x / 1.1, y / 1.1, 5.); c = SM(a - .2, a + .3, x + e) * SM(b + .2, b - .3, x + e) * SM(p - .2, p + .3, y + e) * SM(q + .2, q - .3, y + e); h = h * (1 - c) + c * (Y.ground(x, y) + .16 + .22 * noise(x / 1.3, y / 1.3, 6.)); h = h + (1 - c) * (.7 + 1.1 * L) * SM(a - 4, a - 1, x) * SM(b + 4, b + 1, x) * SM(p - 4.5, p - 1.5, y) * SM(q + 4, q + 1, y)
@@ -28,19 +29,21 @@ def hz(x, y): return float(H(x, y))
 
 # ------------------------------------------------------------------ materials
 AIR = 'dawn'
-SKYS = dict(dawn=dict(top=(.040, .075, .165), mid=(.105, .150, .245), low=(.190, .220, .290), glow=(.42, .30, .27), g=.55), late=dict(top=(.085, .140, .270), mid=(.210, .260, .360), low=(.36, .35, .37), glow=(.85, .52, .34), g=.8), sun=dict(top=(.12, .22, .44), mid=(.32, .40, .52), low=(.70, .54, .44), glow=(2.6, 1.25, .52), g=1.))
+SKYS = dict(dawn=dict(top=(.040, .075, .165), mid=(.105, .150, .245), low=(.190, .220, .290), glow=(.42, .30, .27), g=.55), late=dict(top=(.085, .140, .270), mid=(.210, .260, .360), low=(.36, .35, .37), glow=(.85, .52, .34), g=.8), sun=dict(top=(.12, .22, .44), mid=(.32, .40, .52), low=(.70, .54, .44), glow=(3.4, 1.55, .58), g=1., sun=(9., 4.6, 1.7)))
 def air():
     if 'AirColor' in bpy.data.node_groups: return bpy.data.node_groups['AirColor']
     t = bpy.data.node_groups.new('AirColor', 'ShaderNodeTree'); g = mats.G(t); t.interface.new_socket('Dir', in_out='INPUT', socket_type='NodeSocketVector'); t.interface.new_socket('Color', in_out='OUTPUT', socket_type='NodeSocketColor'); i, o = g.new('NodeGroupInput'), g.new('NodeGroupOutput'); K = SKYS[AIR]
     d = g.m('MAXIMUM', g.new('ShaderNodeVectorMath', operation='DOT_PRODUCT', ins={0: i.outputs[0], 1: mats.SUN}).outputs['Value'], 0.); z = g.new('ShaderNodeSeparateXYZ', ins={0: i.outputs[0]}).outputs[2]
     c = g.ramp(g.m('MULTIPLY_ADD', z, .5, .5), [(.46, (*[v * .85 for v in K['low']], 1)), (.51, (*K['low'], 1)), (.60, (*K['mid'], 1)), (.86, (*K['top'], 1))]); n = g.noise(g.scale(i.outputs[0], 1.4, 1.4, 6.), 1.7, 5, .6); c = g.mix(g.m('MULTIPLY', g.rng(n, .42, .72), g.m('MULTIPLY', .55, g.rng(z, .02, .25))), c, (*[v * 1.25 for v in K['mid']], 1))
-    low = g.rng(z, .42, -.02); c = g.mix(g.m('MULTIPLY', g.m('MULTIPLY', g.m('POWER', d, 5.), low), K['g']), c, (*K['glow'], 1)); g.t.links.new(c, o.inputs[0]); return t
+    low = g.rng(z, .42, -.02); c = g.mix(g.m('MULTIPLY', g.m('MULTIPLY', g.m('POWER', d, 5.), low), K['g']), c, (*K['glow'], 1)); c = g.mix(g.m('MULTIPLY', g.m('POWER', d, 160.), .9), c, (*K['sun'], 1)) if 'sun' in K else c; g.t.links.new(c, o.inputs[0]); return t
 def sky(sc, strength=1.):
     w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True; g = mats.G(w.node_tree); d = g.coords('Generated'); a = g.new('ShaderNodeGroup', node_tree=air()); g.put(a.inputs[0], d); b = g.new('ShaderNodeBackground', ins={'Color': a.outputs[0], 'Strength': 1.}); o = g.new('ShaderNodeOutputWorld'); g.t.links.new(b.outputs[0], o.inputs[0])
 mats.haze_group = air; mats.sky = sky
 def snow(g, glow=0.):
     co = g.coords(); a, b, c = g.noise(co, 1.1, 5, .62), g.noise(co, 7., 4, .7), g.noise(co, 34., 2, .5); far = g.rng(g.new('ShaderNodeLightPath').outputs['Ray Length'], 8., 60.); n = g.bump(a, .35, .10, g.bump(b, g.m('SUBTRACT', .55, g.m('MULTIPLY', far, .4)), .035, g.bump(c, g.m('SUBTRACT', .5, g.m('MULTIPLY', far, .5)), .010)))
     s = g.bsdf(g.mix(g.rng(a, .3, .7), (.80, .85, .92, 1), (.88, .91, .95, 1)), .55, .35, n); return s if not glow else g.mixs(.45, s, g.new('ShaderNodeEmission', ins={'Color': (.16, .36, .72, 1), 'Strength': glow}).outputs[0])
+def crumbs(g, glow=0.):
+    s = g.bsdf((.86, .90, .95, 1), .6, .3, g.bump(g.noise(g.coords(), 5., 4, .7), .5, .004)); return s if not glow else g.mixs(.45, s, g.new('ShaderNodeEmission', ins={'Color': (.16, .36, .72, 1), 'Strength': glow}).outputs[0])
 def wet(g):
     """Plowed asphalt: dark, damp, with a few frosty streaks."""
     co = g.coords(); n, m = g.noise(co, 9., 5, .75), g.noise(g.scale(co, 1., .12, 1.), .9, 5, .65); v = g.new('ShaderNodeTexVoronoi', ins={'Vector': co, 'Scale': 7.}).outputs[0]; c = g.mix(g.rng(n, .35, .7), (.012, .012, .014, 1), (.055, .054, .055, 1)); c = g.mix(g.rng(m, .56, .74, 0., .55), c, (.42, .46, .52, 1)); return g.bsdf(c, g.rng(m, .35, .62, .16, .62), .5, g.bump(g.m('ADD', n, g.m('MULTIPLY', v, .6)), .45, .045))
@@ -49,7 +52,7 @@ def lit(g):
 def em(col, s): return lambda g: g.new('ShaderNodeEmission', ins={'Color': (*col, 1), 'Strength': s}).outputs[0]
 def paint(col, rough=.25, coat=.8, metal=0.): return lambda g: g.bsdf((*col, 1), rough, .5, None, Coat_Weight=coat, Coat_Roughness=.05, Metallic=metal)
 def materials():
-    Y.extra(); M = mats.mat; MAT.update(bark=M('barkw', lambda g: mats.bark(g, -1., 1.)), snow=M('snow', snow), snowg=M('snowg', lambda g: snow(g, .20)), wet=M('wet', wet), window=M('window2', lit), flake=M('flake', lambda g: g.mixs(.35, g.bsdf((.9, .93, 1., 1), .7, .2), g.new('ShaderNodeEmission', ins={'Color': (.55, .65, .85, 1), 'Strength': .5}).outputs[0])),
+    Y.extra(); M = mats.mat; MAT.update(bark=M('barkw', lambda g: mats.bark(g, -1., 1.)), snow=M('snow', snow), snowg=M('snowg', lambda g: snow(g, .20)), snowc=M('snowc', crumbs), snowcg=M('snowcg', lambda g: crumbs(g, .20)), wet=M('wet', wet), window=M('window2', lit), flake=M('flake', lambda g: g.mixs(.35, g.bsdf((.9, .93, 1., 1), .7, .2), g.new('ShaderNodeEmission', ins={'Color': (.55, .65, .85, 1), 'Strength': .5}).outputs[0])),
         lantern=M('lantern', em((1., .55, .20), 7.)), carp=M('carp', paint((.035, .055, .095))), cargl=M('cargl', paint((.01, .012, .015), .04, 1.)), tyre=M('tyre', Y.flat((.014, .014, .015, 1), .85, .2, .3)), rim=M('rim', paint((.45, .46, .48), .25, .2, 1.)), tail=M('tail', em((1., .03, .01), 2.4)), white7=M('white7', em((1., .92, .80), 3.)),
         eye=M('eye', paint((.006, .004, .003), .03, 1.)), nose=M('nose', Y.flat((.030, .018, .018, 1), .35, .5, .2)), scoop=M('scoop', Y.flat((.05, .13, .34, 1), .4, .45, .06)), whisk=M('whisk', Y.flat((.05, .045, .04, 1), .4, .4, 0.)), dirt=M('dirt', lambda g: (lambda n: g.bsdf(g.ramp(n, [(.3, (.035, .022, .014, 1)), (.55, (.11, .072, .045, 1)), (.72, (.20, .14, .095, 1)), (.80, (.62, .66, .72, 1))]), .85, .2, g.bump(n, .8, .05)))(g.noise(g.coords(), 3.2, 6, .72))))
 
@@ -93,6 +96,7 @@ def lamp(on=True):
 def light(kind, p, col, en, size=.5, to=None, spot=None):
     l = bpy.data.lights.new('l', kind); l.color = col; l.energy = en; o = bpy.data.objects.new('l', l); bpy.context.scene.collection.objects.link(o); o.location = p
     if kind in ('POINT', 'SPOT'): l.shadow_soft_size = size
+    o.visible_camera = False
     if spot: l.spot_size = math.radians(spot)
     if to is not None: o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Matrix.Identity(3) @ __import__('mathutils').Vector(np.asarray(to, float) - np.asarray(p, float))).to_track_quat('-Z', 'Y')
     return o
@@ -129,13 +133,13 @@ def yard(cx, cy, half=9., fine=.16, trunk=True, on=1., hy=None, neigh=True, step
     dx = -52 + 82 * .64 + 5; on and light('POINT', (dx, FRONT - 8, 27), (1., .66, .36), 2600 * on, 1.5)
 
 # ------------------------------------------------------------------ loose snow
-def chunk(seed, rough=.35, n=3, m='snow'):
+def chunk(seed, rough=.35, n=3, m='snowc'):
     """Even numbers are crumbly lumps, odd numbers are a puff of loose grains."""
     import bmesh; b = bmesh.new(); bmesh.ops.create_icosphere(b, subdivisions=n if seed % 2 == 0 else 1, radius=1.); v = np.array([q.co for q in b.verts]); f = np.array([[q.index for q in p.verts] for p in b.faces]); b.free(); g = np.random.default_rng(900 + seed)
     if seed % 2 == 0: r = 1 + rough * fbm(v[:, 0] * 1.1 + seed * 3.1, v[:, 1] * 1.1, v[:, 2] * 1.1, 2) + .20 * np.abs(noise(v[:, 0] * 3.7, v[:, 1] * 3.7, v[:, 2] * 3.7 + seed)) + .16 * noise(v[:, 0] * 8, v[:, 1] * 8, v[:, 2] * 8); return mesh(f'chunk{seed}', v * r[:, None] * [1, .85, .72], f, m)
     k = 46; c = g.normal(0, .55, (k, 3)); s_ = .05 + .30 * g.random(k) ** 2.4; q = np.stack([v @ basis(norm(g.normal(size=3))).T * a * g.uniform(.7, 1.2, (len(v), 1)) for a in s_]); return mesh(f'chunk{seed}', (q + c[:, None]).reshape(-1, 3), (np.arange(k)[:, None, None] * len(v) + f[None]).reshape(-1, 3), m)
-def chunks(k=8, m='snow'): return [chunk(i, m=m) for i in range(k)]
-def flakes(c, T, fr, keyed, M4, n=5200, size=70., layers=4, r=(.04, .09), wind=(3.2, -2.4), seed=5, clear=None):
+def chunks(k=8, m='snowc'): return [chunk(i, m=m) for i in range(k)]
+def flakes(c, T, fr, keyed, M4, n=8000, size=70., layers=4, r=(.04, .09), wind=(3.2, -2.4), seed=5, clear=None):
     """Falling snow: a few big blocks of flakes, each drifting at its own speed."""
     g = np.random.default_rng(seed); v0 = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, .7), (0, 0, -.7)]); f0 = np.array([(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]); dur = T[-1] - T[0]
     for k in range(layers):

@@ -36,7 +36,7 @@ def fur_mat(kind):
     b = m.n('BsdfHairPrincipled', dict(model='CHIANG', parametrization='COLOR'), Color=c, Roughness=.34 if kind != 'under' else .5, Radial_Roughness=.45, Coat=.0, IOR=1.55, Random_Roughness=.25); return m.out(b)
 def skin_mat():
     m = N('skin'); g = m.n('NewGeometry').outputs['Position']; v = m.n('TexVoronoi', dict(feature='F1'), Vector=g, Scale=170.).outputs['Distance']; no = m.n('TexNoise', Vector=g, Scale=34., Detail=6.).outputs[0]
-    nose = m.at('nose'); lid = m.at('lid'); ear = m.at('earin'); pad = m.at('pad'); c = m.mix(m.at('rust'), lin('#33261f'), lin('#8a5a34')); c = m.mix(ear, c, lin('#8c5238')); c = m.mix(pad, c, m.mix(no, lin('#5a3a30'), lin('#8a5c4c'))); c = m.mix(nose, c, m.mix(no, lin('#2c1a17'), lin('#4e2f29'))); c = m.mix(lid, c, lin('#140d0b'))
+    nose = m.at('nose'); lid = m.at('lid'); ear = m.at('earin'); pad = m.at('pad'); c = m.mix(m.at('rust'), lin('#33261f'), lin('#8a5a34')); c = m.mix(m.at('cream'), c, lin('#7d5f42')); c = m.mix(ear, c, lin('#8c5238')); c = m.mix(pad, c, m.mix(no, lin('#5a3a30'), lin('#8a5c4c'))); c = m.mix(nose, c, m.mix(no, lin('#2c1a17'), lin('#4e2f29'))); c = m.mix(lid, c, lin('#140d0b'))
     wet = m.math('MAXIMUM', nose, lid); bump = m.n('Bump', Strength=.35, Distance=.004, Height=m.math('ADD', v, m.math('MULTIPLY', no, .4))).outputs[0]
     return m.out(m.n('BsdfPrincipled', Base_Color=c, Roughness=m.math('SUBTRACT', .55, m.math('MULTIPLY', wet, .24)), Subsurface_Weight=.25, Subsurface_Radius=(.03, .012, .008), Subsurface_Scale=1., Normal=bump, Coat_Weight=m.math('MULTIPLY', wet, .35), Coat_Roughness=.2))
 def eye_mats():
@@ -56,7 +56,7 @@ def acorn(at, axis, size=1.):
 def build(sculpt, coat=None, clay=None):
     z = np.load(sculpt); P = A.sit(); Q = A.paws(P); v, f = z['v'].astype(float), z['f']; sk = clay or skin_mat(); me = mesh('squirrel_body', v, f, sk); O = [link('body', me)]
     q = (v - P.head) @ P.H.T / A.HS; q[:, 0] = np.abs(q[:, 0]); G = np.load(coat) if coat else None
-    attr(me, 'nose', np.clip((.044 - np.linalg.norm((q - A.A(0, .358, -.070)) / A.A(1., .9, .85), axis=1)) / .006, 0, 1)); attr(me, 'lid', np.clip((A.EYER + .013 - np.linalg.norm(q - A.EYE, axis=1)) / .004, 0, 1)); attr(me, 'earin', np.clip((q[:, 2] - .19) / .04, 0, 1) * (np.linalg.norm(q - A.A(.17, -.10, .22), axis=1) < .2)); attr(me, 'pad', G['skin_bare'] if coat else 0 * v[:, 0]); attr(me, 'rust', G['skin_rust'] if coat else 0 * v[:, 0])
+    attr(me, 'nose', np.clip((.044 - np.linalg.norm((q - A.A(0, .358, -.070)) / A.A(1., .9, .85), axis=1)) / .006, 0, 1)); attr(me, 'lid', np.clip((A.EYER + .013 - np.linalg.norm(q - A.EYE, axis=1)) / .004, 0, 1)); attr(me, 'earin', np.clip((q[:, 2] - .19) / .04, 0, 1) * (np.linalg.norm(q - A.A(.17, -.10, .22), axis=1) < .2)); attr(me, 'pad', G['skin_bare'] if coat else 0 * v[:, 0]); attr(me, 'rust', G['skin_rust'] if coat else 0 * v[:, 0]); attr(me, 'cream', G['skin_cream'] if coat and 'skin_cream' in G.files else 0 * v[:, 0])
     im, cm = eye_mats()
     for s in (-1, 1):
         ax = A.nrm(P.H.T @ (A.EYEAX * A.A(s, 1, 1))); R = A.EYER * A.HS; th = np.linspace(0, math.pi, 40); ph = np.linspace(0, 2 * math.pi, 64, endpoint=False); TH, PH = np.meshgrid(th, ph, indexing='ij'); B = np.stack([np.sin(TH) * np.cos(PH), np.sin(TH) * np.sin(PH), np.cos(TH)], -1).reshape(-1, 3); i, j = np.meshgrid(np.arange(39), np.arange(64), indexing='ij'); F = np.stack([i * 64 + j, (i + 1) * 64 + j, (i + 1) * 64 + (j + 1) % 64, i * 64 + (j + 1) % 64], -1).reshape(-1, 4)

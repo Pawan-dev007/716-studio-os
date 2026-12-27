@@ -43,15 +43,15 @@ def zone(p, n, W):
     """0 = salt-and-pepper back, 1 = rust orange underside, cheeks, ears, feet; second value = pale cream."""
     q = head(p); q[:, 0] = np.abs(q[:, 0]); o = W @ np.array([0, .35, .75, .1, .25, .95, 0, .05, .25, .75, .92, .12, .8, .95, 0, .8]); isb = W[:, [3, 4, 5, 7, 11, 8, 6]].sum(1)
     front = np.clip((-n[:, 1] * .9 - n[:, 2] * .55 - np.abs(n[:, 0]) * .30 - .15) / .35, 0, 1); o = np.where(isb > .5, np.clip(front * 1.1 + .12 * W[:, 5], 0, 1), o); inner = np.clip((-n[:, 0] * np.sign(p[:, 0]) - .1) / .4, 0, 1) * (W[:, 8] + W[:, 9] + W[:, 11] + W[:, 12]); o = np.maximum(o, inner)
-    hd = W[:, 0] + W[:, 1] + W[:, 15] > .5; cheek = np.clip((-.035 - q[:, 2] - .10 * np.clip(q[:, 1], -.1, .3)) / .05, 0, 1); ring = np.exp(-(np.linalg.norm(q - EYE, axis=1) / .098) ** 6); o = np.where(hd, np.clip(cheek * .95 + ring * .85 + .45 * np.exp(-((q[:, 2] - .17) / .05) ** 2) * (q[:, 0] > .09), 0, 1), o); o = np.clip(o + .10 * noise3(p, 5, 22.)[:, 0], 0, 1)
-    cream = np.where(hd, .70 * ring + .45 * np.clip((-.115 - q[:, 2]) / .03, 0, 1), .10 * front * W[:, 4]); return o, np.clip(cream, 0, 1)
+    hd = W[:, 0] + W[:, 1] + W[:, 15] > .5; cheek = np.clip((-.035 - q[:, 2] - .10 * np.clip(q[:, 1], -.1, .3)) / .05, 0, 1); ring = np.exp(-(np.linalg.norm(q - EYE, axis=1) / .086) ** 3.2); o = np.where(hd, np.clip(cheek * .95 + ring * .85 + .45 * np.exp(-((q[:, 2] - .17) / .05) ** 2) * (q[:, 0] > .09), 0, 1), o); o = np.clip(o + .10 * noise3(p, 5, 22.)[:, 0], 0, 1)
+    cream = np.where(hd, .62 * ring + .45 * np.clip((-.115 - q[:, 2]) / .03, 0, 1), .10 * front * W[:, 4]); return o, np.clip(cream, 0, 1)
 
 def sample(n, dens):
     pr = FA * dens; i = g.choice(len(F), n, p=pr / pr.sum()); u, w = g.random(n), g.random(n); fl = u + w > 1; u[fl], w[fl] = 1 - u[fl], 1 - w[fl]; B = np.c_[1 - u - w, u, w]
     return np.einsum('nk,nki->ni', B, V[F[i]]), nrm(np.einsum('nk,nki->ni', B, VN[F[i]])), np.einsum('nk,nki->ni', B, VW[F[i]])
 def grow(n, kind):
-    under = kind == 'under'; tail = kind == 'tail'; fw = VW[F].mean(1); dens = (fw[:, TAIL] ** 2 + 1e-6) if tail else (fw @ DENS) * (1 - np.clip(fw[:, TAIL] * 1.6 - .5, 0, 1) * .85); ctr = V[F].mean(1); fb = np.clip(bare(ctr, nrm(FN) * np.sign((nrm(FN) * VN[F[:, 0]]).sum(1))[:, None]), 0, 1); p, nr, W = sample(n, dens * (1 - fb) + 1e-9)
-    C = comb(p, W); C = C + .28 * noise3(p, 3, 7.); C = nrm(C - nr * (C * nr).sum(1)[:, None]); ln = W @ LEN; lift = W @ LIFT; rnd = g.random(n)
+    under = kind == 'under'; tail = kind == 'tail'; fw = VW[F].mean(1); qc = head(V[F].mean(1)); qc[:, 0] = np.abs(qc[:, 0]); eyeb = 1 + 3. * np.exp(-((np.linalg.norm(qc - EYE, axis=1) - .070) / .016) ** 2); dens = (fw[:, TAIL] ** 2 + 1e-6) if tail else (fw @ DENS) * eyeb * (1 - np.clip(fw[:, TAIL] * 1.6 - .5, 0, 1) * .85); ctr = V[F].mean(1); fb = np.clip(bare(ctr, nrm(FN) * np.sign((nrm(FN) * VN[F[:, 0]]).sum(1))[:, None]), 0, 1); p, nr, W = sample(n, dens * (1 - fb) + 1e-9)
+    C = comb(p, W); C = C + .28 * noise3(p, 3, 7.); C = nrm(C - nr * (C * nr).sum(1)[:, None]); ln = W @ LEN; qe = head(p); qe[:, 0] = np.abs(qe[:, 0]); rim = np.exp(-((np.linalg.norm(qe - EYE, axis=1) - .068) / .014) ** 2); lift = W @ LIFT + .9 * rim * (qe[:, 1] < EYE[1]); rnd = g.random(n)
     ln = ln + W[:, FOOT] * .035 * np.clip(1 - np.linalg.norm(np.c_[np.abs(p[:, 0]), p[:, 1:]] - P.heel, axis=1) / .42, 0, 1)
     if tail:
         ti = tk.query(p)[1]; s = ti / 59; tt = TT[ti]; rad = nrm(p - T[ti]); rad = rad - tt * (rad * tt).sum(1)[:, None]; rad = nrm(rad * A_(1., .62, .62)[None]) + .0; ln = np.interp(s, [0, .06, .25, .6, .9, 1], [.12, .24, .42, .52, .56, .50]) * np.where(rnd < .15, .5, g.uniform(.72, 1.08, n)); k = np.interp(s, [0, .8, 1], [.80, .95, 2.2])[:, None]; d0 = nrm(rad * .95 + tt * k * .55 + g.normal(0, .10, (n, 3))); C = nrm(tt * k + rad * .75); lift = np.full(n, .5)
@@ -75,4 +75,4 @@ def whiskers():
 O = {}
 for k, d in dict(under=grow(int(420000 * AMT), 'under'), guard=grow(int(330000 * AMT), 'guard'), tail=grow(int(80000 * AMT), 'tail'), whisk=whiskers()).items():
     for n_, v in d.items(): O[k + '_' + n_] = v
-o, cr = zone(V, VN, VW); O['skin_bare'] = bare(V, VN).astype(np.float32); O['skin_rust'] = o.astype(np.float32); np.savez(sys.argv[2], **O); print('saved', round(time.time() - t0, 1))
+o, cr = zone(V, VN, VW); O['skin_bare'] = bare(V, VN).astype(np.float32); O['skin_rust'] = o.astype(np.float32); O['skin_cream'] = cr.astype(np.float32); np.savez(sys.argv[2], **O); print('saved', round(time.time() - t0, 1))

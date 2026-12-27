@@ -174,17 +174,30 @@ def crew10(T, fr, g):
         w.done(fr)
         for i in range(1, len(T)):
             if th[i][0] >= .60 > th[i - 1][0]: q = th[i][1]; s_ = w.B.M[:3, :3] @ np.array([1., -.2, .8]) / 10; t0 = T[i]; spray(T, fr, g, 34, lambda i: q + g.normal(0, .8, 3), lambda i: t0 + g.uniform(0, .12), lambda i: s_ * g.uniform(8, 16) + g.normal(0, 2.4, 3), (.10, .75), floor=lambda q: hz(q[0], q[1]) + .05)
+def shaped(o):
+    """Vertices with this person's own face and body shapes applied; the raw mesh is only the neutral template."""
+    n = len(o.data.vertices); a = np.empty(n * 3, np.float32)
+    if not o.data.shape_keys: o.data.vertices.foreach_get('co', a); return a.reshape(-1, 3).astype(float)
+    K = o.data.shape_keys.key_blocks; K[0].data.foreach_get('co', a); B0 = a.astype(float); out = B0.copy()
+    for k in K[1:]:
+        if k.value and not k.mute: k.data.foreach_get('co', a); out += k.value * (a - B0)
+    return out.reshape(-1, 3)
 def smile(B, amt=1.):
     """Corners of the mouth up and out, cheeks lifted."""
-    b = next(o for o in B.obs if o.name.startswith(B.who + '_body')); eye = next(o for o in B.obs if o.name.startswith(B.who + '_eyes')); V = np.array([v.co for v in b.data.vertices]); E = np.array([v.co for v in eye.data.vertices]); ez, ey = E[:, 2].mean(), E[:, 1].min(); mz = ez - .068; D = np.zeros_like(V)
+    b = next(o for o in B.obs if o.name.startswith(B.who + '_body')); eye = next(o for o in B.obs if o.name.startswith(B.who + '_eyes')); V = shaped(b); E = np.array([v.co for v in eye.data.vertices]); ez, ey = E[:, 2].mean(), E[:, 1].min(); mz = ez - .068; D = np.zeros_like(V)
     for s in (-1, 1): q = np.exp(-(((V[:, 0] - s * .024) / .011) ** 2 + ((V[:, 2] - mz) / .010) ** 2 + ((V[:, 1] - ey) / .05) ** 2)); D += q[:, None] * np.array([s * .0055, .003, .0065]) * amt; q = np.exp(-(((V[:, 0] - s * .034) / .014) ** 2 + ((V[:, 2] - ez + .036) / .013) ** 2 + ((V[:, 1] - ey) / .05) ** 2)); D += q[:, None] * np.array([s * .001, -.003, .003]) * amt
     kb = b.data.shape_keys.key_blocks if b.data.shape_keys else None
     if kb is None: b.shape_key_add(name='Basis')
     k = b.shape_key_add(name='smile', from_mix=False); base = np.empty(len(V) * 3, np.float32); b.data.shape_keys.key_blocks[0].data.foreach_get('co', base); k.data.foreach_set('co', (base.reshape(-1, 3) + D).astype(np.float32).ravel()); k.value = 0.; return k
 def crew11(T, fr, g):
-    w = Folk('b'); B = w.B; k = smile(B, 1.1)
+    w = Folk('b'); B = w.B; k = smile(B, 1.15)
+    mc = next(o for o in B.obs if o.name.startswith('b_body')).data.shape_keys.key_blocks['mouth-corner-puller']; mc0 = mc.value; mc.slider_max = 3; MC = 1.1
+    # collar worn lower and open at the front, so the smile shows from the ground
+    for o in bpy.data.objects:
+        if '_collar' in o.name:
+            a = np.array([v.co for v in o.data.vertices]); fr_ = np.clip(-a[:, 1] / np.abs(a[:, 1]).max(), 0, 1); a[:, 2] = a[:, 2] * .85 - .010 - .018 * fr_; o.data.vertices.foreach_set('co', a.astype('f').ravel()); o.data.update()
     for t, f in zip(T, fr):
-        w.place(WB, norm(np.array([.25, 1., 0])), 0.); y = run11(max(0, t)); q = np.array([60.5, y, 1.]) - v3(WB, 16.); loc = B.M[:3, :3].T @ q; yaw = math.degrees(math.atan2(loc[0], -loc[1])); pit = math.degrees(math.atan2(-loc[2], math.hypot(loc[0], loc[1]))); a = ss(t, .25, .75); stand_with(w, t, (6 + a * (min(48, pit) - 6), a * max(-62, min(62, yaw)), 0), .25 * a, 0, a * max(-20, min(20, yaw * .3))); B.key(f); k.value = ss(t, .65, 1.05); k.keyframe_insert('value', frame=f)
+        w.place(WB, norm(np.array([.25, 1., 0])), 0.); y = run11(max(0, t)); q = np.array([60.5, y, 1.]) - v3(WB, 16.); loc = B.M[:3, :3].T @ q; yaw = math.degrees(math.atan2(loc[0], -loc[1])); pit = math.degrees(math.atan2(-loc[2], math.hypot(loc[0], loc[1]))); a = ss(t, .25, .75); stand_with(w, t, (6 + a * (min(26, pit) - 6), a * max(-62, min(62, yaw)), 0), .25 * a, 0, a * max(-20, min(20, yaw * .3))); B.key(f); k.value = ss(t, .65, 1.05); k.keyframe_insert('value', frame=f); mc.value = mc0 + (MC - mc0) * k.value; mc.keyframe_insert('value', frame=f)
     w.done(fr); w = Folk('c')
     for t, f in zip(T, fr): w.place(WC, norm(np.array([.9, -.45, 0])), 0.); scoop(w, (t / 2.3 + .2) % 1., .02); w.B.key(f)
     w.done(fr)

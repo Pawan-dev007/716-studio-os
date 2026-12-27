@@ -96,7 +96,7 @@ def squirrel(shot, T, sc):
     return fr, D
 
 # ---------------------------------------------------------------- snow that flies
-def spray(T, fr, g, n, src, t0, vel, size=(.05, .22), grav=30., drag=1.6, floor=None, lib=None):
+def spray(T, fr, g, n, src, t0, vel, size=(.05, .22), grav=30., drag=1.6, floor=None, lib=None, hide=False):
     """n lumps leave src(i) at t0(i) with speed vel(i), slow down in the air and stay where they land."""
     lib = lib or chunks(6)
     for i in range(n):
@@ -107,7 +107,8 @@ def spray(T, fr, g, n, src, t0, vel, size=(.05, .22), grav=30., drag=1.6, floor=
                 if stop is None and q[2] < floor(q): stop = (np.array([q[0], q[1], floor(q)]), th)
                 if stop: q, th = stop
             ms.append(M4(q, rot(ax, th) @ R0) @ np.diag([s if t >= a - .001 else 1e-4] * 3 + [1]))
-        keyed(put(lib[i % len(lib)]), fr, ms)
+        o = put(lib[i % len(lib)]); keyed(o, fr, ms)
+        if hide: hidden(o, fr, [t >= a for t in T])
 def hidden(o, fr, on):
     """on(k) says if the object is drawn in key k."""
     last = None
@@ -286,14 +287,28 @@ def build(shot):
 def clods(g, c, r, n, s=(.02, .10)):
     L = chunks(6)
     for _ in range(n): a, q = g.uniform(0, 6.28), r * math.sqrt(g.random()); x, y = c[0] + q * math.cos(a), c[1] + q * math.sin(a); z = s[0] + (s[1] - s[0]) * g.random() ** 3; put(L[g.integers(6)], (x, y, hz(x, y) + z * .3), basis(norm(g.normal(size=3))), z)
+def packed(G):
+    """Snow with the morning behind it: thin places glow, thick ones stay dark, and the grain shows."""
+    co = G.coords(); a, b, c = G.noise(co, 2.6, 5, .62), G.noise(co, 11., 4, .7), G.noise(co, 46., 3, .65); thin = G.new('ShaderNodeAttribute', attribute_name='rnd').outputs['Fac']
+    e = G.m('ADD', thin, G.m('ADD', G.m('MULTIPLY_ADD', b, .34, -.17), G.m('MULTIPLY_ADD', c, .30, -.15))); col = G.ramp(e, [(.08, (.006, .016, .046, 1)), (.42, (.026, .068, .160, 1)), (.72, (.085, .185, .360, 1)), (1., (.30, .47, .72, 1))])
+    n = G.bump(a, .5, .08, G.bump(b, .7, .035, G.bump(c, .8, .012))); return G.mixs(.55, G.bsdf((.80, .86, .94, 1), .6, .3, n), G.new('ShaderNodeEmission', ins={'Color': col, 'Strength': .62}).outputs[0])
 def plug(T, fr, g):
-    """Snow packed in the opening. It glows blue, gives a little with every push, then goes."""
-    L = chunks(8, 'snowcg')
-    for i in range(520):
-        a, r, d = g.uniform(0, 6.28), 1.55 * math.sqrt(g.random()), g.uniform(3.6, 4.35); p = C(d) + R1 * r * math.cos(a) + UP * r * math.sin(a); sz = g.uniform(.16, .36); ax = norm(g.normal(size=3)); w = g.uniform(2, 9); R0 = basis(norm(g.normal(size=3))); near = max(0., 1 - r / 1.5); t0 = OUT - .02 + .16 * (1 - near) + g.uniform(0, .05); stay = r > 1.12 and g.random() < .8; v = F1 * g.uniform(6, 17) + R1 * math.cos(a) * g.uniform(1, 6) + UP * (math.sin(a) * 4 + g.uniform(0, 5)); ms = []
-        for t in T: give = sum(.16 * near * ss(t, h - .06, h + .02) for h in HITS[:2]); u = 0 if stay else max(0., t - t0); ms.append(M4(p + F1 * give + v * u - UP * 15 * u * u, rot(ax, w * u) @ R0) @ np.diag([sz] * 3 + [1]))
-        keyed(put(L[(i % 4) * 2]), fr, ms)
-    n = 40; q = geo.tube([C(4.36), C(4.40)], [1.75, .01], n); o = put(mesh('back', q[0], q[1], 'snowg')); hidden(o, fr, [t < OUT for t in T]); spray(T, fr, g, 70, lambda i: C(3.6) + R1 * g.uniform(-.9, .9) + UP * g.uniform(-.6, .9), lambda i: HITS[i % 3] + g.uniform(0, .05), lambda i: -F1 * g.uniform(.5, 4) + R1 * g.normal(0, 1.2) + UP * g.uniform(-1, 2), (.02, .07), 22.)
+    """Snow packed in the opening: one rough wall, already cracked where nobody can see it. Every push moves the middle, the last one breaks it."""
+    MAT['packed'] = mats.mat('packed', packed, fog=False); n = 330; R = 1.72; q = np.linspace(-R, R, n); X, Z = np.meshgrid(q, q, indexing='ij'); r = np.hypot(X, Z)
+    big = fbm(X * .9, Z * .9, 3.1, 3); lump = np.abs(noise(X * 2.3, Z * 2.3, 7.)); mid = fbm(X * 5.5, Z * 5.5, 1.7, 3); fine = noise(X * 19, Z * 19, 4.) * .6 + noise(X * 41, Z * 41, 8.) * .4; h = .30 * big + .30 * lump + .085 * mid + .020 * fine; dep = 3.74 - h - .16 * (r / R) ** 2 * (Z < 0)
+    thin = np.clip(.60 - .95 * (h - h.mean()) + .30 * np.clip(1 - np.hypot(X, Z - .25) / 1.3, 0, 1) - .24 * r / R + .10 * Z, 0, 1); k = 150; cen = np.stack([(rr := R * 1.05 * np.sqrt(g.random(k))) * np.cos(aa := g.uniform(0, 6.283, k)), rr * np.sin(aa)], -1)
+    ux = X + .10 * noise(X * 4, Z * 4, 11.) + .035 * noise(X * 14, Z * 14, 2.); uz = Z + .10 * noise(X * 4, Z * 4, 21.) + .035 * noise(X * 14, Z * 14, 5.); fx, fz = ux[:-1, :-1], uz[:-1, :-1]; own = np.argmin((fx[..., None] - cen[:, 0]) ** 2 + (fz[..., None] - cen[:, 1]) ** 2, -1); own[r[:-1, :-1] > R] = -1
+    P = T0 + F1 * dep[..., None] + R1 * X[..., None] + UP * (HZ + Z[..., None]); idx = np.arange(n * n).reshape(n, n); quad = np.stack([idx[:-1, :-1], idx[1:, :-1], idx[1:, 1:], idx[:-1, 1:]], -1)
+    for i in range(k):
+        F = quad[own == i]
+        if len(F) < 12: continue
+        ids, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 4); V = P.reshape(-1, 3)[ids]; c = V.mean(0); th = np.maximum(.10, .34 - .1 * g.random()); B = c + (V - c) * .74 + F1 * th; m = len(V); E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); key = np.sort(E, 1) @ np.array([m, 1]); _, first, cnt = np.unique(key, return_index=True, return_counts=True); E = E[first[cnt == 1]]
+        o = put(mesh('shard%d' % i, np.r_[V, B], np.r_[F, F[:, ::-1] + m, np.c_[E[:, 1], E[:, 0], E[:, 0] + m, E[:, 1] + m]], 'packed', r=np.r_[thin.ravel()[ids], thin.ravel()[ids] * .8])); x, z = cen[i]; rr = math.hypot(x, z); near = max(0., 1 - rr / 1.45); side = max(math.exp(-((x - s_ * .42) ** 2 + (z - .1) ** 2) / .09) for s_ in (-1, 1)); a = math.atan2(z, x)
+        t0 = OUT - .02 + .15 * (1 - near) + g.uniform(0, .04); stay = rr > 1.16 and g.random() < .85; v = F1 * g.uniform(7, 18) + R1 * math.cos(a) * g.uniform(1, 6) + UP * (math.sin(a) * 4 + g.uniform(0, 5)); ax = norm(g.normal(size=3)); w = g.uniform(2, 9); tw = norm(R1 * z - UP * x + 1e-6); ms = []
+        for t in T: give = sum((.10 * near + .13 * side) * ss(t, h_ - .06, h_ + .03) * (1 - .35 * ss(t, h_ + .1, h_ + .4)) for h_ in HITS[:2]); u = 0 if stay else max(0., t - t0); A = rot(ax, w * u) @ rot(tw, -.35 * give * (1 + side)); ms.append(M4(c + F1 * give + v * u - UP * 15 * u * u - A @ c, A))
+        keyed(o, fr, ms)
+    L = chunks(8, 'snowcg'); spray(T, fr, g, 210, lambda i: C(g.uniform(3.8, 4.3)) + R1 * g.uniform(-1.1, 1.1) + UP * g.uniform(-1.1, 1.1), lambda i: OUT + g.uniform(-.02, .12), lambda i: F1 * g.uniform(5, 16) + R1 * g.normal(0, 3) + UP * g.uniform(-1, 6), (.05, .24), 30., lib=L, hide=True)
+    q = geo.tube([C(4.36), C(4.40)], [1.75, .01], 40); o = put(mesh('back', q[0], q[1], 'snowg')); hidden(o, fr, [t < OUT for t in T]); spray(T, fr, g, 150, lambda i: C(3.45) + R1 * ((-1) ** i * .42 + g.normal(0, .20)) + UP * g.normal(.1, .22), lambda i: HITS[i % 3] + g.uniform(-.03, .05), lambda i: -F1 * g.uniform(.3, 3.2) + R1 * g.normal(0, 1.2) + UP * g.uniform(-1, 2), (.015, .075), 22., lib=L, hide=True)
 def pop(T, fr, g, D):
     c = S(D0); L = chunks(6); spray(T, fr, g, 190, lambda i: c + np.array([math.cos(i * 2.4), math.sin(i * 2.4), 0]) * g.uniform(.2, 1.1) - UP * .1, lambda i: .20 + g.uniform(0, .10), lambda i: np.array([math.cos(i * 2.4), math.sin(i * 2.4), 0]) * g.uniform(1, 7) + F1 * 1.5 + UP * g.uniform(6, 19), (.02, .13), floor=lambda q: hz(q[0], q[1]) + .03, lib=L); clods(g, c, 8., 50)
     for i in range(26):                              # snow left on the nose, shaken off
@@ -302,9 +317,9 @@ def under(sc, T, g):
     """Below the snow: blue light from above, crumbs sinking, no sound."""
     N.materials()
     def ice(G):
-        co = G.coords(); z = G.new('ShaderNodeSeparateXYZ', ins={0: co}).outputs[2]; a, b, c = G.noise(co, .9, 5, .6), G.noise(co, 4.2, 4, .65), G.noise(co, 24., 2); e = G.m('ADD', G.m('MULTIPLY_ADD', z, .17, .42), G.m('MULTIPLY_ADD', a, .55, -.27)); e = G.m('ADD', e, G.m('MULTIPLY_ADD', b, .26, -.13)); col = G.ramp(e, [(.12, (.004, .016, .060, 1)), (.38, (.018, .085, .26, 1)), (.62, (.10, .34, .72, 1)), (.88, (.62, .92, 1.25, 1))]); em = G.new('ShaderNodeEmission', ins={'Color': col, 'Strength': 1.}).outputs[0]; return G.mixs(.62, G.bsdf((.62, .78, .95, 1), .45, .5, G.bump(a, .6, .2, G.bump(b, .7, .08, G.bump(c, .8, .02)))), em)
-    MAT['ice'] = mats.mat('ice', ice, fog=False); n = 220; th, ph = np.meshgrid(np.linspace(0, 2 * math.pi, n, endpoint=False), np.linspace(.02, math.pi - .02, 130), indexing='ij'); d = np.stack([np.sin(ph) * np.cos(th), np.sin(ph) * np.sin(th), np.cos(ph)], -1); lp = np.abs(noise(d[..., 0] * 3.1, d[..., 1] * 3.1, d[..., 2] * 3.1 + 4)); r = 2.5 * (1 + .30 * noise(d[..., 0] * 1.4, d[..., 1] * 1.4, d[..., 2] * 1.4) - .30 * lp + .10 * noise(d[..., 0] * 9, d[..., 1] * 9, d[..., 2] * 9)); hole = norm(np.array([.16, .60, .92])); k = np.clip((d @ hole + .07 * noise(d[..., 0] * 4.5, d[..., 1] * 4.5, d[..., 2] * 4.5) + .03 * noise(d[..., 0] * 13, d[..., 1] * 13, d[..., 2] * 13) - .945) / .05, 0, 1); r = r * (1 + 2.2 * k ** 2); V = d * r[..., None]; F = geo.grid_faces(130, n, True); put(mesh('cave', V.transpose(1, 0, 2).reshape(-1, 3), F, 'ice'))
-    MAT['day'] = mats.mat('day', N.em((.62, .80, 1.05), 1.9), fog=False); q = geo.tube([hole * 5.2, hole * 5.25], [4.0, .01], 40); put(mesh('day', q[0], q[1], 'day')); light('POINT', hole * 3.6, (.75, .9, 1.), 260., .8); light('POINT', (0, -.6, .8), (.35, .6, 1.), 26., .6); fr, D = squirrel(4, T, sc); L = chunks(8)
+        co = G.coords(); z = G.new('ShaderNodeSeparateXYZ', ins={0: co}).outputs[2]; a, b, c = G.noise(co, .9, 5, .6), G.noise(co, 4.2, 4, .65), G.noise(co, 24., 2); e = G.m('ADD', G.m('MULTIPLY_ADD', z, .17, .42), G.m('MULTIPLY_ADD', a, .55, -.27)); e = G.m('ADD', e, G.m('MULTIPLY_ADD', b, .26, -.13)); near = G.new('ShaderNodeVectorMath', operation='DISTANCE', ins={0: co, 1: (.33, 1.24, 1.90)}).outputs['Value']; e = G.m('ADD', e, G.rng(near, 1.9, .1, 0., .08)); col = G.ramp(e, [(.12, (.004, .016, .060, 1)), (.38, (.018, .085, .26, 1)), (.62, (.10, .34, .72, 1)), (.88, (.62, .92, 1.25, 1))]); em = G.new('ShaderNodeEmission', ins={'Color': col, 'Strength': 1.}).outputs[0]; return G.mixs(.62, G.bsdf((.62, .78, .95, 1), .45, .5, G.bump(a, .6, .2, G.bump(b, .7, .08, G.bump(c, .8, .02)))), em)
+    MAT['ice'] = mats.mat('ice', ice, fog=False); n = 220; th, ph = np.meshgrid(np.linspace(0, 2 * math.pi, n, endpoint=False), np.linspace(.0005, math.pi - .0005, 130), indexing='ij'); d = np.stack([np.sin(ph) * np.cos(th), np.sin(ph) * np.sin(th), np.cos(ph)], -1); lp = np.abs(noise(d[..., 0] * 3.1, d[..., 1] * 3.1, d[..., 2] * 3.1 + 4)); r = 2.5 * (1 + .30 * noise(d[..., 0] * 1.4, d[..., 1] * 1.4, d[..., 2] * 1.4) - .30 * lp + .10 * noise(d[..., 0] * 9, d[..., 1] * 9, d[..., 2] * 9)); hole = norm(np.array([.16, .60, .92])); V = d * r[..., None]; F = geo.grid_faces(130, n, True); put(mesh('cave', V.transpose(1, 0, 2).reshape(-1, 3), F, 'ice'))
+    light('POINT', hole * 1.35, (.75, .9, 1.), 3.5, .4); light('POINT', (0, -.6, .8), (.35, .6, 1.), 26., .6); fr, D = squirrel(4, T, sc); L = chunks(8)
     for i in range(330):
         p = g.normal(size=3); p = p / np.linalg.norm(p) * g.uniform(.9, 2.3); s = .012 + .075 * g.random() ** 3; v = np.array([*g.normal(0, .10, 2), -g.uniform(.10, .45)]); kick = g.normal(0, 1.2, 3) - UP * 1.4; ax = norm(g.normal(size=3)); w = g.uniform(.3, 2.); keyed(put(L[i % 8]), fr, [M4(p + v * t + kick * (1 - math.exp(-3.2 * max(0, t))) / 3.2 + UP * .5, rot(ax, w * t)) @ np.diag([s] * 3 + [1]) for t in T])
     sc.frame_end = fr[-1]; return sc

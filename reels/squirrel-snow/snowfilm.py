@@ -221,16 +221,25 @@ def lorry(T, fr, at, g, beacon=1., down=True, roll=True, bow=True):
         def vel(i): t = times[i]; h = at(max(0, t))[1]; f = np.array([math.cos(h), math.sin(h), 0]); return f * g.uniform(6, 20) + rt(f) * g.uniform(6, 22) + UP * g.uniform(2, 13)
         spray(T, fr, g, 420, src, lambda i: times[i], vel, (.08, .8), 34., floor=lambda q: max(.1, hz(q[0], q[1])), lib=ln)
     return root, m
-def plowed(T, fr, at, y0, y1, step=2.5):
+def seamless(o):
+    """Surface directions straight from the height map, so neighbouring slices light the same at their shared edge."""
+    m = o.data; P = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', P); x, y = P[0::3], P[1::3]; e = .22; n = np.stack([H(x - e, y) - H(x + e, y), H(x, y - e) - H(x, y + e), 0 * x + 2 * e], -1) * (1 if m.polygons[0].normal.z > 0 else -1); m.normals_split_custom_set_from_vertices(n / np.linalg.norm(n, axis=1)[:, None]); return o
+def banks(g, y0, y1, n):
+    """Broken lumps the blade left lying on the slopes beside the drive."""
+    L = chunks(8); x0, x1 = ST['clear'][:2]; out = []
+    for _ in range(n):
+        s = .10 + .62 * g.random() ** 2.6; x = x1 + g.normal(1.6, 1.7) if g.random() < .72 else x0 - g.normal(.3, .6); y = g.uniform(y0, y1); out.append(put(L[g.integers(8)], (x, y, hz(x, y) + s * .15), basis(norm(g.normal(size=3))), s))
+    return out
+def plowed(T, fr, at, y0, y1, g, step=2.5):
     """The drive in slices: deep snow until the blade has passed, black road after it."""
     aft = ST['clear']; X = np.r_[np.arange(38., 94.01, .45)]; f1 = lambda x, y: H(x, y); ys = np.arange(y0, y1, step)
     front = [at(max(0., t)) for t in T]; tip = [p + 33. * np.array([math.cos(h), math.sin(h), 0]) for p, h in front]
     for y in ys:
-        yy = np.linspace(y - .15, y + step + .15, 9); ST['clear'] = None; a = N.field(X, yy, 'sb'); ST['clear'] = aft; b = ramp(X, yy); on = [q[1] < y + step * .5 + 1.0 or q[0] > 90 for q in tip]; hidden(a, fr, on); hidden(b, fr, [not k for k in on])
+        yy = y + step / 8 * np.arange(9); ST['clear'] = None; a = seamless(N.field(X, yy, 'sb')); ST['clear'] = aft; b = seamless(N.field(X, yy, 'sa')); e_ = ramp(X, yy); past = lambda y: [not (q[1] < y + step * .5 + 1.0 or q[0] > 90) for q in tip]; on = [not k for k in past(y)]; hidden(a, fr, on); hidden(b, fr, past(y)); hidden(e_, fr, [k and not m for k, m in zip(past(y), past(y + step))]); [hidden(q, fr, [not k for k in on]) for q in banks(g, y, y + step, 9)]
 def ramp(X, yy):
-    """A plowed slice. Its leading end slopes down, so the pile grows with the blade and never shows a hollow edge."""
-    A = [(y, H(X, 0 * X + y)) for y in yy]; e = A[-1][1]; lo = np.minimum(e, 3.5)
-    for k in range(1, 9): y = yy[-1] + k * 1.0; A.append((y, np.minimum(e + (lo - 4. - e) * ss(k / 8, 0, 1), H(X, 0 * X + y) - .10)))
+    """The leading end of the newest slice slopes down, so the pile grows with the blade and never shows a hollow edge."""
+    A = [(yy[-1], H(X, 0 * X + yy[-1]))]; e = A[-1][1]; lo = np.minimum(e, 3.5)
+    for k in range(1, 25): y = yy[-1] + k / 3.; A.append((y, np.minimum(e + (lo - 4. - e) * ss(k / 24, 0, 1), H(X, 0 * X + y) - .10)))
     return put(mesh('sa', np.stack([np.stack([X, 0 * X + y, z], -1) for y, z in A]).reshape(-1, 3), geo.grid_faces(len(A), len(X)), 'snow'))
 def cab(T, fr, m, look=0.):
     w = Folk('a', False); B = w.B; M0 = M4(np.array([.13, -.42, .0]), rot(UP, -math.pi / 2)); dz = 1.06 - B.H
@@ -261,11 +270,11 @@ def build(shot):
         def under_(x, y): return full(x, y) - 6. * (np.abs(np.asarray(x) - 66.) < 27.4)
         if shot == 10: ST['walk'] = [((-1., 11.), (131., 146.)), ((10., 28.5), (131., 141.))]
         N.H = under_; N.yard(*((1., 46.) if shot == 8 else (20., 128.)), 9 if shot == 8 else 24, .2 if shot == 8 else .32, True, 1. if shot == 8 else .6, stepsn=1. if shot == 8 else 0., extra_x=(38.5, 38.7, 93.3, 93.5)); N.H = full
-        c = N.suv(1.); c.location = (60, 205, .1); plowed(T, fr, at, -127., 190.); fr, D = squirrel(shot, T, sc); _, m = lorry(T, fr, at, g, 1. if shot == 8 else .55); cab(T, fr, m, 20.)
+        c = N.suv(1.); c.location = (60, 205, .1); plowed(T, fr, at, -127., 190., g); fr, D = squirrel(shot, T, sc); _, m = lorry(T, fr, at, g, 1. if shot == 8 else .55); cab(T, fr, m, 20.)
         if shot == 8: spray(T, fr, g, 60, lambda i: D[0][0].at(g.uniform(-3, 3), g.uniform(2, 5), g.uniform(2.5, 7)), lambda i: g.uniform(.1, .5) if i < 34 else g.uniform(1.4, 1.8), lambda i: g.normal(0, .8, 3), (.03, .13), floor=lambda q: hz(q[0], q[1]) + .03)
         if shot == 10: limb(g); crew10(T, fr, g)
     if shot == 9: N.yard(8., 40., 6, .5, True, .8, neigh=False); fr, D = squirrel(9, T, sc); amber(T, fr, (58., 20., 22.))
-    if shot == 11: N.yard(60., 20., 16.8, .28, False, 0., 80., stepsn=0.); fr, D = squirrel(11, T, sc); bpy.data.objects['sun'].visible_glossy = False; old = set(bpy.data.objects); crew11(T, fr, g); lk_ = bpy.data.collections.new('crewlight'); [lk_.objects.link(o) for o in set(bpy.data.objects) - old]; q_ = light('AREA', (62., 60., 26.), (1., .93, .86), 26000., 1., (WB[0], WB[1], 14.)); q_.data.size = 22.; q_.light_linking.receiver_collection = lk_; lorry(T, fr, lambda t: (np.array([-28., -151., -.6]), math.pi), g, .5, False, False, False); N.dust and edge(g)
+    if shot == 11: N.yard(60., 20., 16.8, .28, False, 0., 80., stepsn=0.); banks(g, -90., 96., 900); fr, D = squirrel(11, T, sc); bpy.data.objects['sun'].visible_glossy = False; old = set(bpy.data.objects); crew11(T, fr, g); lk_ = bpy.data.collections.new('crewlight'); [lk_.objects.link(o) for o in set(bpy.data.objects) - old]; q_ = light('AREA', (62., 60., 26.), (1., .93, .86), 26000., 1., (WB[0], WB[1], 14.)); q_.data.size = 22.; q_.light_linking.receiver_collection = lk_; lorry(T, fr, lambda t: (np.array([-28., -151., -.6]), math.pi), g, .5, False, False, False); N.dust and edge(g)
     if shot == 12: ST['holes'] = [(DIG[0], DIG[1], 1.75, 14.), (*(v3(DIG) - F12 * 1.9 + R12 * 1.4)[:2], 2.2, 14.), (*(v3(DIG) - F12 * 2.6)[:2], 2.4, 14.)]; N.yard(DIG[0], DIG[1], 7, .12, False, 0., stepsn=0., neigh=False); ST['holes'] = []; fr, D = squirrel(12, T, sc); dig(T, fr, g)
     if shot in (13, 14): N.yard(P13[0], P13[1] - 6, 17, .22, False, 0., stepsn=0., extra_x=np.arange(60, 68, .3)); clods(g, v3(P13, 0), 13., 700, (.03, .42)); fr, D = squirrel(shot, T, sc)
     if shot == 14:

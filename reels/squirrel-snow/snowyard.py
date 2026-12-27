@@ -16,8 +16,8 @@ def H(x, y):
     d = D * (1 + .13 * noise(x / 34, y / 34, 1.) + .07 * noise(x / 11, y / 11, 4.)) + fine - 2.0 * np.exp(-np.maximum(r - RT, 0) / 1.6); d = d + 3.4 * np.exp(-((x - LAMP[0]) ** 2 + (y - LAMP[1]) ** 2) / 90.); h = Y.ground(x, y) + d
     st = SM(-124, -129, y); ruts = sum(np.exp(-((y - c + .8 * noise(x / 25, 3.)) / 2.2) ** 2) for c in (-153, -170, -205, -222)); h = h * (1 - st) + st * (-.9 + .55 + .22 * L - .5 * ruts + .05 * fine); h = h + (4.6 + 1.5 * W_) * np.exp(-((y + 119) / 5.) ** 2) * (1 - .35 * SM(43, 48, x) * SM(77, 72, x))
     if ST['clear']:
-        x0, x1, y0, y1 = ST['clear']; e = .55 * noise(x / 1.4, y / 1.4, 5.) + .3 * noise(x / 5., y / 5., 8.); c = SM(x0 - .25 + e, x0 + .45 + e, x) * SM(x1 + .4 + e, x1 - 1.4 + e, x) * SM(y0 - 2, y0 + 1, y + e) * SM(y1 + 1.2, y1 - .6, y + e)
-        film = .115 + .11 * noise(x / .55, y / 16., 2.) + .10 * noise(x / 2.4, y / 3.2, 6.) - .045 + .5 * np.exp(-((x - x0) / 1.1) ** 2) * np.abs(L) + .6 * np.exp(-((x - x1) / 1.5) ** 2) * np.abs(L); h = h * (1 - c) + c * film
+        x0, x1, y0, y1 = ST['clear']; e = .14 * noise(x / 1.4, y / 1.4, 5.) + .55 * noise(x / 6., y / 6., 8.); c = SM(x0 - 1.3 + e, x0 + .6 + e, x) * SM(x1 + 3.0 + e, x1 - 1.3 + e, x) * SM(y0 - 2, y0 + 1, y + e) * SM(y1 + 1.2, y1 - .6, y + e)
+        film = .115 + .11 * noise(x / .55, y / 16., 2.) + .10 * noise(x / 2.4, y / 3.2, 6.) - .045 + .5 * np.exp(-((x - x0) / 1.1) ** 2) * np.abs(L) + .6 * np.exp(-((x - x1) / 1.5) ** 2) * np.abs(L); h = h * (1 - c) + c * film + 4 * c * (1 - c) * (.75 * L - .1)          # broken snow on the slopes, not folds
         k = SM(y0 - 6, y0 + 4, y) * SM(y1 + 6, y1 - 2, y); h = h + k * (1 - c) * ((ST.get('right', 5.5) + 1.9 * W_) * np.exp(-((x - x1 - 6.5) / 4.6) ** 2) + (.9 + .7 * W_) * np.exp(-((x - x0 + 1.6) / 1.5) ** 2)); h = h + (4.5 + 1.6 * W_) * np.exp(-((x - x1 - 8) / 6) ** 2 - ((y + 98) / 16) ** 2) * ST.get('corner', 1.)
     if ST['walk']:
         for (a, b), (p, q) in ST['walk']:

@@ -7,7 +7,7 @@ from snowfilm import C, HZ, F1, R1, T0, E10, L10, Folk, feet, spray, hidden, hol
 import crewpose as C7
 from shots import Cam, bound, gait as paws_gait
 FPS = 24
-SHOTS = {1: (0., 6.0), 2: (6.0, 6.0), 3: (12.0, 5.0), 4: (17.0, 4.6), 5: (21.6, 5.4), 6: (27.0, 4.4), 7: (31.4, 5.2), 8: (36.6, 4.4), 9: (41.0, 5.4), 10: (46.4, 4.6), 11: (51.0, 2.6), 12: (53.6, 4.0), 13: (57.6, 8.8)}
+SHOTS = {1: (0., 6.0), 2: (6.0, 6.0), 3: (12.0, 5.0), 4: (17.0, 4.6), 5: (21.6, 5.4), 6: (27.0, 4.4), 7: (31.4, 5.2), 8: (36.6, 4.4), 9: (41.0, 5.4), 10: (46.4, 4.6), 11: (51.0, 2.6), 12: (53.6, 4.0), 13: (57.6, 5.6)}
 AIRS = {**{k: 'day' for k in range(1, 13)}, 13: 'eve'}; SUNP = {k: (214, 24, 4.2) for k in range(1, 13)}; SUNP.update({4: (62, 26, 4.2), 9: (30, 27, 4.4), 1: (190, 13, 4.), 2: (150, 17, 4.), 3: (62, 27, 4.4), 7: (62, 26, 4.), 8: (62, 26, 4.), 13: (189, -6, .0)})
 EXPO = {k: .25 for k in range(1, 13)}; EXPO.update({1: 1.2, 13: 2.0}); IRIS = {k: 2.8 for k in range(1, 14)}; IRIS.update({5: 2.4, 6: 1.3, 7: 2.2, 8: 2., 11: 1.6, 13: 2.})
 hzz = A.hz; X10 = np.array([L10[1], -L10[0], 0.])
@@ -56,7 +56,7 @@ P12 = np.array([4., 76.]); D12 = np.array([24.5, 121.]); C12 = np.array([3.6, 11
 def s12(t): p = v3(P12, hzz(*P12) + 2.3); z_ = ss(t, 1.9, 3.1); a = np.array([15. + 5. * z_, 119., 11.2 + 2.6 * z_]); f = norm(a - p) + jig(t, 1, .006); return Cam(p, f, roll=.012 * wob(t, 4, .7), lens=float(lerp(31, 35, ss(t, .3, 2.)) + 17 * z_), focus=float(np.linalg.norm(a - p))), None, None
 def s13(t):
     """Night in the hole. The little bulb comes up in front of Rose's porch light and seems to burn."""
-    p = C(2.7, -.05) + UP * .02 * math.sin(t * 1.9); a = PL13; low = ss(t, 5.2, 6.8); f = norm(norm(a - p) + UP * (-.035 * (1 - ss(t, 2.6, 3.6)) - .10 * low)) + jig(t, 1, .005); c = Cam(p, f, roll=.015 * wob(t, 4, .5) + .10 * low, lens=float(lerp(24, 31, ss(t, .4, 4.6))), focus=float(lerp(200., 1.65, ss(t, 2.0, 2.9)))); L = ss(t, 1.5, 2.9); d = norm(a - p); pos = p + d * 1.65 - c.u * (1.75 * (1 - L) + .16 + .22 * low) + c.r * (.10 * (1 - L)); R_ = basis(norm(c.u + c.r * .10 * math.sin(t * 1.3))) @ TOZ
+    p = C(2.7, -.05) + UP * .02 * math.sin(t * 1.9); a = PL13; low = ss(t, 3.9, 5.5); f = norm(norm(a - p) + UP * (-.035 * (1 - ss(t, 2.6, 3.6)) - .10 * low)) + jig(t, 1, .005); c = Cam(p, f, roll=.015 * wob(t, 4, .5) + .10 * low, lens=float(lerp(24, 31, ss(t, .4, 4.6))), focus=float(lerp(200., 1.65, ss(t, 2.0, 2.9)))); L = ss(t, 1.5, 2.9); d = norm(a - p); pos = p + d * 1.65 - c.u * (1.75 * (1 - L) + .16 + .22 * low) + c.r * (.10 * (1 - L)); R_ = basis(norm(c.u + c.r * .10 * math.sin(t * 1.3))) @ TOZ
     return c, [(pos + c.r * s * .40 + c.u * .16 - c.f * .02, norm(-c.r * s * .85 + c.f * .38 + c.u * .2), norm(c.u * .85 + c.r * s * .5 - c.f * .1)) for s in (-1, 1)], (pos, R_)
 PL13 = np.array([-28.5, FAR + 3.4, 20.])
 VIEW = {1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8, 9: s9, 10: s10, 11: s11, 12: s12, 13: s13}
@@ -124,7 +124,7 @@ def roof_crew(T, fr):
     w.done(fr); keyed(K, fr, hm); tote((32.5, 137., hzz(32.5, 137.)), .3, False, True); tote((35.5, 146., .15), 1.2)
 def rose(T, fr):
     """Bends down slowly, one hand on the post, leaves a peanut, straightens up and says good morning."""
-    w = Folk('r', False); B = w.B; K = next(o for o in B.obs if o.name.startswith('r_body')).data.shape_keys.key_blocks; PN = peanut(); pm = []; d = norm(np.array([.10, 1., 0])); talk = [(3.14, .0), (3.22, .05), (3.34, .60), (3.50, .22), (3.62, .28), (3.70, .02), (3.80, .45), (3.94, .12), (4.10, .40), (4.28, .10), (4.44, 0.)]
+    w = Folk('r', False); B = w.B; K = next(o for o in B.obs if o.name.startswith('r_body')).data.shape_keys.key_blocks; PN = peanut(); pm = []; d = norm(np.array([.10, 1., 0])); talk = [(3.16, .0), (3.26, .10), (3.40, .62), (3.54, .22), (3.64, .26), (3.76, .0), (3.86, .45), (3.98, .14), (4.10, .36), (4.24, .10), (4.40, 0.)]
     def key(n, v, f): K[n].value = v; K[n].keyframe_insert('value', frame=f)
     for t, f in zip(T, fr):
         B.place(ROSE[0], ROSE[1] - .2, 6.1, math.atan2(d[0], -d[1])); k = ss(t, .1, 1.35) - ss(t, 1.75, 3.0); kn = k; h0 = np.array([-.17, -.33, .95]); lw = np.array([-.07, -.20, .045]); hr = lerp(h0, lw, k) + np.array([0, -.10 * math.sin(math.pi * k), 0]); lh = lerp(np.array([.22, -.12, .80]), np.array([.13, -.17, .47]), k); cy, cp = facing(B, D7(t)); s = ss(t, 2.5, 3.1); wv = ss(t, 2.75, 3.2)

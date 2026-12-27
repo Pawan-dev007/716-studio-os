@@ -1,5 +1,5 @@
 """Voice lines: from, to in the recording, start in the film, words on screen, recording."""
 Q, R = 'squirrel', 'rose'
 LINES = [(.15, 1.08, .8, "This is my house.", Q), (1.84, 2.56, 3.1, "No rent.", Q), (3.82, 5.0, 7.4, "This is my street.", Q), (5.36, 5.96, 9.7, "I run it.", Q), (7.28, 8.32, 12.5, "I hide things.", Q), (8.56, 10.08, 14.5, "Then I forget where.", Q), (10.48, 11.68, 19.9, "It's a system.", Q),
-         (12.75, 13.8, 23.6, "That's Dave.", Q), (14.377, 15.28, 27.7, "That's Gary.", Q), (16.05, 17.72, 29.3, "I worry about both.", Q), (.86, 2.1, 34.6, "Morning, Biscuit.", R), (18.64, 20.6, 37.2, "No idea who Biscuit is.", Q), (20.96, 22.8, 39.5, "But I eat his peanuts.", Q),
+         (12.75, 13.8, 23.6, "That's Dave.", Q), (14.377, 15.28, 27.7, "That's Gary.", Q), (16.05, 17.72, 29.3, "I worry about both.", Q), (.78, 2.0, 34.6, "Morning, Biscuit.", R), (18.64, 20.6, 37.2, "No idea who Biscuit is.", Q), (20.96, 22.8, 39.5, "But I eat his peanuts.", Q),
          (23.44, 27.04, 41.6, "Every winter, the green truck puts stars in my tree.", Q), (27.6, 29.16, 47.1, "Then they take them back.", Q), (29.68, 30.8, 52.0, "Most of them.", Q), (31.36, 33.32, 55.3, "They even fixed Dave.", Q), (33.84, 34.96, 59.3, "Good street.", Q), (35.36, 37.32, 61.0, "Nothing ever changes.", Q), (38.28, 41.28, 63.2, None, Q)]

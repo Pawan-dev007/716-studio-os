@@ -54,7 +54,7 @@ def s2(t):
     z = np.interp(t, [0, 1.0, 2.0, 2.7, 3.0], [66, 50, 27, 6, 2.6]); up, tilt = bound(t * 1.3); end = ss(t, 2.45, 3.0); R = float(trad(z)); x = .5 * math.sin(t * 2.1); p = np.array([x, -(R + .75 + .14 * up + .8 * end), z]); f = np.array([.05 * math.sin(t * 2.6) + .03 * wob(t, 1, 6), .33 + .03 * tilt - 1.05 * end, -1.]) + np.array([wob(t, 2, 9), wob(t, 3, 9), 0]) * .03
     c = Cam(p, f, up=(0, -1., .35 * end), roll=.08 * math.sin(t * 5.2), lens=19, focus=lerp(11, 5, ss(t, 1.5, 2.8)))
     def path(d): zz = max(.4, z - d); return np.array([x, -float(trad(zz)) - .05, zz]), np.array([0, -1., 0]), np.array([0, 0, -1.])
-    return c, [gait(t * 1.3, s, path, 1.75, .6, .40, .42) for s in (-1, 1)], None
+    return c, [gait(t * 1.3 + (.17 if s > 0 else 0), s, path, 1.12, -.1, .32, .34) for s in (-1, 1)], None   # the paws take turns
 # ------------------------------------------------------------------ 3 and 4: the acorn
 AZ = .50
 def acorn_rest(): return np.array([.02, 0, ground(0, 0) + AZ]), basis(norm(np.array([-.80, -.42, -.05])), .4) @ rot((1, 0, 0), -math.pi / 2)
@@ -192,7 +192,7 @@ def build_den(sc, g, outside):
     for o in set(bpy.data.objects) - old: o.visible_shadow = o.type != 'MESH'     # the sun reaches the hole
 
 def build(shot):
-    az, el = {2: (-150, 48), 3: (-48, 38), 4: (-48, 38), 5: (3, 27), 6: (4, 43)}.get(shot, (SUN_AZ, SUN_EL)); mats.FOGK = {1: .75, 5: .30}.get(shot, 1.); a, e = math.radians(az), math.radians(el); mats.SUN = (math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)); g = np.random.default_rng(SEED + (3 if shot == 4 else shot)); T = [i / FPS for i in range(-1, int(SHOTS[shot][1] * FPS) + 2)]
+    az, el = {2: (-150, 48), 3: (-48, 38), 4: (-48, 38), 5: (3, 27), 6: (4, 43)}.get(shot, (SUN_AZ, SUN_EL)); mats.FOGK = {1: .75, 5: .30}.get(shot, 1.); mats.FURK = {2: .50}.get(shot, 1.); a, e = math.radians(az), math.radians(el); mats.SUN = (math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)); g = np.random.default_rng(SEED + (3 if shot == 4 else shot)); T = [i / FPS for i in range(-1, int(SHOTS[shot][1] * FPS) + 2)]
     sc = world.reset(shot, {1: ('shoot', 'moss'), 6: ('ground', 'shoot')}.get(shot, ('ground',)), {1: 9., 2: 7.5, 3: 13., 4: 12., 5: 8., 6: 30.}[shot])
     {1: build_canopy, 2: build_trunk, 3: build_floor, 4: build_floor, 5: lambda s, q: build_floor(s, q, True), 6: lambda s, q: build_den(s, q, True)}[shot](sc, g); actors(shot, T, sc, g); return sc
 
@@ -210,7 +210,7 @@ def keyed(o, frames, Ms):
         for i in range(D.shape[1]):
             fc = act.fcurve_ensure_for_datablock(o, path, index=i); fc.keyframe_points.add(len(fr)); fc.keyframe_points.foreach_set('co', np.c_[fr, D[:, i]].ravel()); fc.keyframe_points.foreach_set('interpolation', np.full(len(fr), 1, np.int32)); fc.update()
 def M4(p, R): m = np.eye(4); m[:3, :3] = R; m[:3, 3] = p; return m
-IRIS = {1: .30, 2: .22, 3: .34, 4: .60, 5: 4., 6: .32}
+IRIS = {1: .30, 2: 1.1, 3: .34, 4: .60, 5: 4., 6: .32}
 def actors(shot, T, sc, g):
     fn = SHOT[shot]; fr = [round(t * FPS) for t in T]; D = [fn(max(0., t)) for t in T]; cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd); sc.collection.objects.link(cam); sc.camera = cam; cd.sensor_width = 36; cd.lens = D[0][0].lens; cd.clip_start, cd.clip_end = .02, 3000; keyed(cam, fr, [M4(c.p, c.mat()) for c, _, _ in D]); cd.dof.use_dof = True; cd.dof.aperture_blades = 7
     for f, (c, _, _) in zip(fr, D): cd.dof.focus_distance = float(c.focus); cd.dof.keyframe_insert('focus_distance', frame=f)
@@ -220,7 +220,7 @@ def actors(shot, T, sc, g):
         for i, s in enumerate((-1, 1)):
             h, f = hero.group(hero.paw(s, grip), 'hand'), hero.group(hero.forearm(s), 'arm'); mh, mf = [], []
             for t, (c, H, _) in zip(T, D): p, d, n = H[i]; mh.append(M4(p, basis(d, 0, n))); sh = {3: c.at(s * .42, -1.15, .25), 4: lerp(c.at(s * .42, -1.15, .25), c.at(s * .95, -1.35, .55), ss(t, .1, .8)), 6: c.at(s * .62, -1.30, .2)}.get(shot, c.at(s * .55, -1.05, -.2)); mf.append(M4(p, basis(norm(p - sh), 0, n)))
-            z = .92 if grip else .8 if shot == 2 else 1.1; keyed(h, fr, [m @ np.diag([z] * 3 + [1]) for m in mh]); keyed(f, fr, [m @ np.diag([z, 1.05, z, 1]) for m in mf])
+            z = .92 if grip else .62 if shot == 2 else 1.1; keyed(h, fr, [m @ np.diag([z] * 3 + [1]) for m in mh]); keyed(f, fr, [m @ np.diag([z, 1.05, z, 1]) for m in mf])
     if D[0][2] is not None: keyed(hero.group(hero.acorn(), 'acorn'), fr, [M4(*x[2]) @ np.diag([1.15] * 3 + [1]) for x in D])
     if shot == 6:                                                        # the bushy tail curls in beside the pile, then slips away
         ms = [M4([-1.55 - 3.2 * (1 - ss(t, 1.5, 2.7)), -1.75 + .06 * math.sin(t * 2.2), .55], rot(UP, .10 + .5 * (1 - ss(t, 1.5, 2.9)) + .05 * math.sin(t * 2.6)) @ rot((1, 0, 0), .12)) @ np.diag([.56] * 3 + [1]) for t in T]; keyed(hero.group(hero.tail(), 'tail'), fr, ms)

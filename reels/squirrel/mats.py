@@ -152,8 +152,8 @@ def fresh(stops, tr=.45, gloss=.35):
 def pale_bark(g):
     """Smooth beige trunk, camouflaged with cream, green and brown patches of lichen."""
     co = g.coords(); p = g.scale(co, 1., 1., .42); wp = g.new('ShaderNodeVectorMath', operation='ADD', ins={0: p, 1: g.scale(g.new('ShaderNodeTexNoise', ins={'Vector': p, 'Scale': 1.1, 'Detail': 5., 'Roughness': .65}).outputs['Color'], 1.6, 1.6, 1.2)}).outputs[0]
-    a, b, f = g.noise(wp, .62, 5, .6), g.noise(g.scale(wp, 1, 1, .8), .9, 5, .62), g.noise(g.scale(co, 1, 1, .5), 9., 5, .7); c = g.mix(g.rng(f, .3, .7), hx('#93806f'), hx('#c4b3a1'))
-    c = g.mix(g.rng(a, .53, .57), c, g.mix(f, hx('#9c9a6e'), hx('#c9c4a0'))); c = g.mix(g.rng(b, .55, .585), c, g.mix(f, hx('#4e3b2e'), hx('#7d6452'))); c = g.mix(g.rng(g.noise(wp, 2.6, 4), .62, .68, 0., .8), c, hx('#e2dccb'))
+    a, b, f = g.noise(wp, .62, 5, .6), g.noise(g.scale(wp, 1, 1, .8), 2.1, 5, .62), g.noise(g.scale(co, 1, 1, .5), 9., 5, .7); c = g.mix(g.rng(f, .3, .7), hx('#93806f'), hx('#c4b3a1'))
+    c = g.mix(g.rng(a, .53, .57), c, g.mix(f, hx('#9c9a6e'), hx('#c9c4a0'))); c = g.mix(g.rng(b, .475, .505), c, g.mix(f, hx('#2e221a'), hx('#64503f'))); c = g.mix(g.rng(g.noise(wp, 2.6, 4), .62, .68, 0., .8), c, hx('#e2dccb'))
     return g.bsdf(c, .85, .2, g.bump(g.m('ADD', g.m('MULTIPLY', b, 1.2), g.m('MULTIPLY', f, .35)), .8, .12))
 def nut(g):
     co = g.coords(); st = g.noise(g.scale(co, 1, 1, .05), 55., 3); n = g.noise(co, 7., 3); z = g.new('ShaderNodeSeparateXYZ', ins={0: co}).outputs[2]
@@ -170,12 +170,13 @@ def earth(g):
     co = g.coords(); a, b = g.noise(g.scale(co, 1, 1, .16), 2.6, 7, .7, .8), g.noise(co, 11., 6, .75); c = g.ramp(g.m('ADD', g.m('MULTIPLY', a, .6), g.m('MULTIPLY', b, .4)), [(.3, '#33221a'), (.44, '#6b4d38'), (.56, '#97745a'), (.7, '#c4a386')]); return g.bsdf(c, .92, .15, g.bump(g.m('ADD', a, g.m('MULTIPLY', b, .7)), 1., .16))
 def duff(g):
     """Forest floor seen from high up: red-brown leaves with green patches."""
-    co = g.coords(); a, b = g.noise(co, .9, 6, .75), g.noise(co, .05, 3); c = g.ramp(a, [(.3, '#2a1a10'), (.46, '#634026'), (.58, '#8c6342'), (.72, '#b08a60')]); return g.bsdf(g.mix(g.rng(b, .55, .65, 0., .6), c, hx('#46561c')), .9, .1)
+    co = g.coords(); a, b = g.noise(co, .9, 6, .75), g.noise(co, .05, 3); c = g.ramp(a, [(.3, '#150d08'), (.46, '#3a2416'), (.58, '#6a472c'), (.72, '#a07a52')]); return g.bsdf(g.mix(g.rng(b, .55, .65, 0., .6), c, hx('#46561c')), .9, .1)
 def crumb(g): r = rnd(g); return g.bsdf(g.ramp(r, [(0, '#0e0906'), (.6, '#2a1c12'), (.9, '#4a3422'), (1, '#6d5238')]), .95, .1)
 def claw(g): return g.bsdf(hx('#b08d6c'), .3, .5)
+FURK = 1.   # shot 2 is in full sun, so its fur is toned down
 def fur(g):
     i = g.new('ShaderNodeHairInfo'); belly = g.new('ShaderNodeAttribute', attribute_name='belly').outputs['Fac']; s = i.outputs['Intercept']
-    c = g.mix(s, hx('#6b3510'), hx('#b5651d')); c = g.mix(g.rng(s, .8, 1., 0., .5), c, hx('#c98246'))
+    c = g.mix(s, hx('#6b3510'), hx('#b5651d')); c = g.mix(g.rng(s, .8, 1., 0., .5), c, hx('#c98246')); c = g.mix(1., c, (FURK, FURK * .97, FURK * 1.1, 1), 'MULTIPLY')
     c = g.mix(belly, c, hx('#e8c9a0')); c = g.mix(g.m('MULTIPLY', i.outputs['Random'], .45), c, g.mix(1., c, (.35, .3, .28, 1), 'MULTIPLY'))
     return g.mixs(.38, g.bsdf(c, .5, .3), g.new('ShaderNodeBsdfTranslucent', ins={'Color': c}).outputs[0])
 def rotwood(g):

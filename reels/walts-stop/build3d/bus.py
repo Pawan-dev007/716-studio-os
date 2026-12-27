@@ -35,7 +35,7 @@ class Bus:
         SX=-.52   # stairwell runs from the door to here
         box('fl',SX,1.22,-1.35,DY1,-.06,0,flo,0); box('fl2',-1.22,1.22,DY1,YB,-.06,0,flo,0); box('fl3',-1.22,SX,-1.35,DY0,-.06,0,flo,0)
         for i,z in enumerate((-.53,-.265)): x0=-1.20+.33*i; box('step',x0,SX,DY0,DY1,z-.03,z,flo,.004); box('riser',x0+.33,x0+.345,DY0,DY1,z,z+.265,wal,0); box('nose',x0-.004,x0+.03,DY0,DY1,z-.012,z+.004,solid('nose',(.80,.55,.03),.5),.003)
-        box('nose',SX-.004,SX+.03,DY0,DY1,-.012,.004,solid('nose',(.80,.55,.03),.5),.003); box('wella',-1.2,SX,DY0-.02,DY0,-.8,0,wal,0); box('wellb',-1.2,SX,DY1,DY1+.02,-.8,0,wal,0)
+        box('nose',SX-.004,SX+.03,DY0,DY1,-.012,.004,solid('nose',(.80,.55,.03),.5),.003); box('wella',-1.2,SX,DY0-.02,DY0,-.62,0,wal,0); box('wellb',-1.2,SX,DY1,DY1+.02,-.62,0,wal,0)
         cl=[(-1.21,1.82),(-1.10,2.02),(-.86,2.13),(-.4,2.17),(.4,2.17),(.86,2.13),(1.10,2.02),(1.21,1.82)]; mesh('ceil',[(x,y,z) for y in(-1.22,YB) for x,z in cl],[(i,i+1,i+9,i+8) for i in range(7)],wal)
         for g_ in(-1,1):
             y0=DY1+.02 if g_<0 else -1.25; X0,X1=(1.19,1.25) if g_>0 else (-1.25,-1.19)
@@ -44,7 +44,7 @@ class Bus:
             for i,y in enumerate(ys): box('mul',X0,X1,y-.045,y+.045,.80,1.70,dkg if i else blk,.006)
             for a,b in zip(ys,ys[1:]): mesh('win',[(g_*1.22,a,.80),(g_*1.22,b,.80),(g_*1.22,b,1.70),(g_*1.22,a,1.70)],[(0,1,2,3)],s.side(a<.3 and g_>0)); box('sash',g_*1.215-.012,g_*1.215+.012,a,b,1.40,1.425,dkg,0)
             # outside skin
-            q=g_*1.262; sk=lambda z0,z1,m,a=y0:box('skin',q-.012,q+.012,a,YB+.1,z0,z1,m,.004); sk(-.55,.80,white); sk(1.70,2.30,white); sk(.20,.42,blue); sk(-.02,.05,blue); sk(-.66,-.55,rub); box('drip',q-.02,q+.02,y0,YB+.1,1.86,1.885,alu,.004); box('sealb',q-.013,q+.013,y0,YB,.785,.81,rub,0); box('sealt',q-.013,q+.013,y0,YB,1.69,1.715,rub,0)
+            q=g_*1.262; sk=lambda z0,z1,m,a=y0:box('skin',q-.012,q+.012,a,YB+.1,z0,z1,m,.004); sk(-.55,.80,white); sk(1.70,2.30,white); [box('strp',q-.0145,q+.0145,y0-.001,YB+.1,z0_,z1_,blue,.003) for z0_,z1_ in((.20,.42),(-.02,.05))]; sk(-.66,-.55,rub); box('drip',q-.02,q+.02,y0,YB+.1,1.86,1.885,alu,.004); box('sealb',q-.013,q+.013,y0,YB,.785,.81,rub,0); box('sealt',q-.013,q+.013,y0,YB,1.69,1.715,rub,0)
         box('roof',-1.27,1.27,-1.30,YB+.1,2.28,2.36,white,.05); lump('roofsnow',-1.25,1.25,-1.28,YB+.1,2.35,.12,SNOW,16); box('back',-1.25,1.25,YB,YB+.1,-.6,2.3,wal,0)
         # ceiling lights: two rows of tubes behind a milky cover, off above the driver
         s.tube=glow('tubes',(1.,.86,.66),5.0)
@@ -87,7 +87,7 @@ class Bus:
         nu,nv=48,24; vs=[tuple(wsp(i/nu*2-1,j/nv)) for j in range(nv+1) for i in range(nu+1)]; ws=mesh('wshield',vs,[(j*(nu+1)+i,j*(nu+1)+i+1,(j+1)*(nu+1)+i+1,(j+1)*(nu+1)+i) for j in range(nv) for i in range(nu)],glass('wsm',.40,.62,3.2,.62,low=(.90,1.10)),True)
         U=np.array([i/nu*2-1 for j in range(nv+1) for i in range(nu+1)]); Vv=np.array([j/nv for j in range(nv+1) for i in range(nu+1)]); ce=np.maximum(np.maximum(1-np.hypot((U-.05)/.95,(Vv-.55)/.75)**3,0),sweep(U,Vv)*.92); ws.data.attributes.new('clear','FLOAT','POINT').data.foreach_set('value',np.clip(ce,0,1).astype('f')); s.ws=ws
         box('hdr',-1.24,1.24,-1.40,-1.16,2.02,2.18,blk,.03); tube_('wrub',[tuple(wsp(u,0)+np.array([0,.0,-.01])) for u in np.linspace(-1,1,15)],.022,rub); [tube_('wsid',[tuple(wsp(g_*1.0,0)+np.array([g_*.02,0,0])),tuple(wsp(g_*1.0,1)+np.array([g_*.02,0,0]))],.045,blk) for g_ in(-1,1)]; tube_('wmid',[tuple(wsp(.0,0)),tuple(wsp(0,1))],.013,rub); mesh('visor',[(.14,-1.21,2.03),(1.12,-1.21,2.03),(1.12,-1.27,1.90),(.14,-1.27,1.90)],[(0,1,2,3)],blk).modifiers.new('s','SOLIDIFY').thickness=.012
-        n=5200; rn=np.random.default_rng(4); u=rn.uniform(-1,1,n); v=rn.uniform(0,1,n); sw=sweep(u,v); s.ss=(u,v,sw,rn.random(n),rn.uniform(0,1.5,n)); sm=bpy.data.meshes.new('stuck'); sm.from_pydata([tuple(wsp(a,b)+np.array([0,-.012,.004])) for a,b in zip(u,v)],[],[]); sm.attributes.new('r','FLOAT','POINT').data.foreach_set('value',np.where(sw,0,.0014+.0040*rn.random(n)**2.5).astype('f')); inst(link('stuck',sm,None),SNOW,1); s.sm=sm
+        n=5200; rn=np.random.default_rng(4); u=rn.uniform(-1,1,n); v=rn.uniform(0,1,n); sw=sweep(u,v); s.ss=(u,v,sw,rn.random(n),rn.uniform(0,1.5,n)); sm=bpy.data.meshes.new('stuck'); sm.from_pydata([tuple(wsp(a,b)+np.array([0,-.012,.004])) for a,b in zip(u,v)],[],[]); sm.attributes.new('r','FLOAT','POINT').data.foreach_set('value',np.where(sw,0,.0009+.0024*rn.random(n)**2.5).astype('f')); inst(link('stuck',sm,None),SNOW,1); s.sm=sm
         s.wp=[]
         for a,b in PIV: e=bpy.data.objects.new('wp',None); sc.collection.objects.link(e); o=box('warm',.02,.80,-.007,.007,-.008,.008,rub,.002); o2=box('wbl',.16,.90,-.005,.016,.006,.022,rub,.001); o.parent=e; o2.parent=e; s.wp.append((e,a,b))
         # nose of the bus
@@ -99,7 +99,7 @@ class Bus:
             tube_('marm',[(g_*1.20,-1.42,1.95),(g_*1.42,-1.62,1.86),(g_*1.44,-1.62,1.55)],.016,rub); rbox('omir',(g_*1.44,-1.61,1.45),(.20,.06,.36),rub,.03)
         # wheels
         for g_ in(-1,1):
-            for y in(.95+.6,6.6): bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.48,depth=.26,location=(g_*1.14,y,GZ+.47),rotation=(0,math.pi/2,0)); q=bpy.context.object; q.data.materials.append(rub); q.data.shade_smooth(); q.modifiers.new('b','BEVEL').width=.04; bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.25,depth=.02,location=(g_*1.275,y,GZ+.47),rotation=(0,math.pi/2,0)); bpy.context.object.data.materials.append(alu); box('arch',g_*1.27-.015,g_*1.27+.015,y-.60,y+.60,GZ+.30,GZ+.98,dkg,.10)
+            for y in(.95+.6,6.6): bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.48,depth=.29,location=(g_*1.14,y,GZ+.47),rotation=(0,math.pi/2,0)); q=bpy.context.object; q.data.materials.append(rub); q.data.shade_smooth(); q.modifiers.new('b','BEVEL').width=.04; bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.25,depth=.02,location=(g_*1.284,y,GZ+.47),rotation=(0,math.pi/2,0)); bpy.context.object.data.materials.append(alu); bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=.60,depth=.03,location=(g_*1.264,y,GZ+.45),rotation=(0,math.pi/2,0)); bpy.context.object.data.materials.append(dkg)
         text('num','3116',.12,(-1.276,.40,.62),(math.pi/2,0,-math.pi/2),solid('numb',(.02,.03,.06),.4)); box('routes',-1.279,-1.272,.50,1.10,1.735,1.85,rub,.004); text('rt','31',.10,(-1.282,.80,1.79),(math.pi/2,0,-math.pi/2),amb)
         # front door: two leaves, each hinged at the outer edge and folding in the middle is simplified to two leaves that swing in
         s.leaf=[]; dg=glass('doorg',.42,.66,2.6,.55,low=(-.25,.15)); w=(DY1-DY0)/2

@@ -36,11 +36,12 @@ class Blow:
     """snow driven by the wind. every flake is drawn as the streak it would leave while the shutter is open"""
     def __init__(s,n,bx,wind=(4.6,-1.2,-1.5),r=(.004,.011),seed=1,shut=1/52,em=.10):
         q=np.random.default_rng(seed); s.b=np.array(bx,float); s.L=s.b[1]-s.b[0]; s.p=q.random((n,3))*s.L; s.w=np.array(wind)*q.uniform(.65,1.35,(n,1))+q.normal(0,.35,(n,3)); s.r=(r[0]+(r[1]-r[0])*q.random(n)**2.2)[:,None]; s.ph=q.uniform(0,6.28,(n,2)); s.shut=shut; s.n=n
-        i=np.arange(n)[:,None]*6; f=np.array([(0,2,3),(0,3,4),(0,4,5),(0,5,2),(1,3,2),(1,4,3),(1,5,4),(1,2,5)]); F=(i[:,None]+f[None]).reshape(-1,3); s.me=bpy.data.meshes.new('blow'); s.me.from_pydata(np.zeros((n*6,3)).tolist(),[],F.tolist()); s.me.shade_smooth(); s.o=link('blow',s.me,solid('blowm%g'%em,(.9,.93,1.),.7,Emission_Color=(.62,.72,1.,1),Emission_Strength=em))
+        f=[(0,2+k,2+(k+1)%6) for k in range(6)]+[(1,14+(k+1)%6,14+k) for k in range(6)]; f+=[t for a in(2,8) for k in range(6) for t in((a+k,a+6+k,a+6+(k+1)%6),(a+k,a+6+(k+1)%6,a+(k+1)%6))]; F=(np.arange(n)[:,None,None]*20+np.array(f)[None]).reshape(-1,3); s.me=bpy.data.meshes.new('blow'); s.me.from_pydata(np.zeros((n*20,3)).tolist(),[],F.tolist()); s.me.shade_smooth(); s.o=link('blow',s.me,solid('blowm%g'%em,(.9,.93,1.),.7,Emission_Color=(.62,.72,1.,1),Emission_Strength=em))
     def at(s,t,cam_v=(0,0,0),hide=None,origin=(0,0,0)):
         o=np.array(origin,float); c=s.p+s.w*t+.10*np.stack([np.sin(t*2.6+s.ph[:,0]),np.cos(t*2.2+s.ph[:,1]),np.sin(t*3.1+s.ph[:,1])],1); c=(c-o-s.b[0])%s.L+s.b[0]+o; v=(s.w-np.array(cam_v)); l=np.linalg.norm(v,axis=1,keepdims=True); d=v/l; h=np.maximum(l*s.shut*.5,s.r); a=np.cross(d,[.3,.2,1.]); a/=np.linalg.norm(a,axis=1,keepdims=True); b=np.cross(d,a); r=s.r*np.sqrt(np.minimum(1,s.r*3/h+.35))
+        near=np.linalg.norm(c-np.array(cam.matrix_world.translation if (cam:=sc.camera) else (0,0,99)),axis=1)[:,None]; r=np.where(near<2.3,0,r); h=np.where(near<2.3,0,h)
         if hide is not None: r=np.where(hide(c)[:,None],0,r); h=np.where(hide(c)[:,None],0,h)
-        P=np.stack([c-d*h,c+d*h,c+a*r,c+b*r,c-a*r,c-b*r],1); s.me.vertices.foreach_set('co',P.astype('f').ravel()); s.me.update()
+        P=np.stack([c-d*h,c+d*h]+[c+d*h*z+(a*math.cos(k*math.pi/3)+b*math.sin(k*math.pi/3))*r*q for z,q in((-.72,.69),(0,1.),(.72,.69)) for k in range(6)],1); s.me.vertices.foreach_set('co',P.astype('f').ravel()); s.me.update()
 inbus=lambda Y,m=.05:(lambda c:(np.abs(c[:,0])<1.27+m)&(c[:,1]>Y-1.52-m)&(c[:,1]<Y+8.8)&(c[:,2]<3.2))
 RIDERS=[('p2',-.97,1.50,1),('p1',.97,1.50,2),('p5',-.56,2.34,3),('p3',.60,2.34,4),('p4',-.96,3.18,5)]
 class Girl(Rider):

@@ -44,6 +44,7 @@ class Blow:
         P=np.stack([c-d*h,c+d*h]+[c+d*h*z+(a*math.cos(k*math.pi/3)+b*math.sin(k*math.pi/3))*r*q for z,q in((-.72,.69),(0,1.),(.72,.69)) for k in range(6)],1); s.me.vertices.foreach_set('co',P.astype('f').ravel()); s.me.update()
 inbus=lambda Y,m=.05:(lambda c:(np.abs(c[:,0])<1.27+m)&(c[:,1]>Y-1.52-m)&(c[:,1]<Y+8.8)&(c[:,2]<3.2))
 RIDERS=[('p2',-.97,1.50,1),('p1',.97,1.50,2),('p5',-.56,2.34,3),('p3',.60,2.34,4),('p4',-.96,3.18,5)]
+SOLE=.011   # her boots are padded
 class Girl(Rider):
     def __init__(s,x,y): super().__init__('k',x,y,7,None)
     def arm(s,k,a,amt,bent):
@@ -56,4 +57,4 @@ class Girl(Rider):
             if u<duty: v=u/duty; yy=-span*.46+span*v; zz=0; pit=-10*max(0,1-v/.2)+48*max(0,(v-.55)/.45)**1.4
             else: v=(u-duty)/(1-duty); e=v*v*(3-2*v); yy=span*.54-span*e; zz=.20*math.sin(math.pi*v)**1.1*(1-.45*v); pit=48*(1-v)+34*math.sin(math.pi*v)-10*max(0,(v-.7)/.3)
             yy*=pace; zz*=pace; pit*=pace; F.append(((sg*(.055+.02*(1-pace)),yy+s.h['ball_l'][1]+.02,s.h['ball_l'][2]+zz),pit,sg*6))
-        a=2*math.pi*(ph-.05); bob=(-.030+.030*math.cos(2*(a-2*math.pi*.68)))*pace-.012; q=math.cos(a); H_,E_=zip(*[s.arm(k,a,pace*.95+.04,18+72*pace) for k in 'lr']); s.put(x,y,z,yaw); return s.pose(hip=(0,0,bob),hrot=(9*pace,3*q*pace,7*q*pace),bend=(9*pace+1,-3*q*pace,-13*q*pace),look=(look[0]-9*pace,look[1]+5*q*pace,look[2]),feet=F,hands=list(H_),elbows=list(E_))
+        a=2*math.pi*(ph-.05); bob=(-.030+.030*math.cos(2*(a-2*math.pi*.68)))*pace-.012; q=math.cos(a); H_,E_=zip(*[s.arm(k,a,pace*.95+.04,18+72*pace) for k in 'lr']); s.put(x,y,z+SOLE,yaw); return s.pose(hip=(0,0,bob),hrot=(9*pace,3*q*pace,7*q*pace),bend=(9*pace+1,-3*q*pace,-13*q*pace),look=(look[0]-9*pace,look[1]+5*q*pace,look[2]),feet=F,hands=list(H_),elbows=list(E_))

@@ -14,7 +14,7 @@ from scipy.ndimage import map_coordinates as mc, gaussian_filter as gf
 W, H, HH, FPS = 1440, 1080, 540, 30                 # 4:3, like the reference
 CUT, DUR = 21.2, 23.5
 OVER = 170                                           # rows each world is drawn past the middle, so the skylines can interlock
-LINE = "SAME CITY. SAME SNOW. HAPPY 2027, BUFFALO."
+LINE = "ONE YEAR ENDS. ANOTHER BEGINS."
 CARD, PHONE, SITE = "Happy New Year, Buffalo", "716-466-9969", "716lawncare.com"
 GREEN = (26, 92, 41)
 F32 = np.float32
@@ -170,7 +170,7 @@ def logo(width):
     return i.resize((width, round(width * i.height / i.width)), Image.LANCZOS)
 
 
-T = np.asarray(text(LINE, "Light", 41, W * .8), F32)[..., None] / 255
+T = np.asarray(text(LINE, "Light", 52, W * .8), F32)[..., None] / 255
 LG = logo(132)
 _c = Image.new("RGBA", (W, H)); _c.paste(LG, (62, 50)); _c = np.asarray(_c, F32) / 255
 _g = np.clip(gf(_c[..., 3], 11) * 1.4, 0, .82)[..., None]

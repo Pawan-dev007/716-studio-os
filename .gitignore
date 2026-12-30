@@ -4,3 +4,5 @@ __pycache__/
 work/chunks/
 work/stills/
 work/premaster.wav
+reels/*/chunks/
+reels/*/stills.jpg

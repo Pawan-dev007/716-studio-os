@@ -1,0 +1,8 @@
+numpy
+scipy
+pillow
+librosa
+soundfile
+torch
+transformers
+imageio-ffmpeg

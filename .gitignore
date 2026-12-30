@@ -1,2 +1,6 @@
 reels/*/check/
 reels/*/*.txt
+__pycache__/
+work/chunks/
+work/stills/
+work/premaster.wav

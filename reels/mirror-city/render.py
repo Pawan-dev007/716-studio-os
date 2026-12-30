@@ -1,6 +1,6 @@
 """One unbroken push over a mirrored Buffalo, matched to the reference clip.
 python render.py stills | python render.py all        (run prep.py once first)
-Reference timing: text and mist from frame 1; text and mist dissolve 14.7-18.6 s; hard cut to white at 21.2 s; ends 23.5 s."""
+Reference timing: text and mist from frame 1; the two worlds close in the whole time and faster at the end; text dissolves 14.0-16.8 s, mist from 14.7 s; hard cut to white at 21.2 s; ends 23.5 s."""
 import os, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -13,6 +13,7 @@ from scipy.ndimage import map_coordinates as mc, gaussian_filter as gf
 
 W, H, HH, FPS = 1440, 1080, 540, 30                 # 4:3, like the reference
 CUT, DUR = 21.2, 23.5
+OVER = 170                                           # rows each world is drawn past the middle, so the skylines can interlock
 LINE = "SAME CITY. SAME SNOW. HAPPY 2027, BUFFALO."
 CARD, PHONE, SITE = "Happy New Year, Buffalo", "716-466-9969", "716lawncare.com"
 GREEN = (26, 92, 41)
@@ -53,9 +54,10 @@ class World:
     def __init__(self):
         self.near, self.dep = self.load("city_day.jpg", "depth_clean.png", "haze.png")
         self.back, self.dep_b = self.load("city_behind.png", "depth_behind.png", "depth_behind.png")
+        self.solid = np.asarray(Image.open("haze.png"), F32) / 255
         self.cliff = np.asarray(Image.open("cliff.png"), F32) / 255
         self.F = (1026., 172.)                                  # City Hall, just above the horizon
-        u, v = np.meshgrid(np.arange(W, dtype=F32), np.arange(HH, dtype=F32))
+        u, v = np.meshgrid(np.arange(W, dtype=F32), np.arange(-OVER, HH, dtype=F32))
         S = 1.215
         self.PX, self.PY = (890 + (u - W / 2) * S - self.F[0]).astype(F32), (168 + (v - 62) * S - self.F[1]).astype(F32)
 
@@ -76,7 +78,7 @@ def pick(a, x, y):
 
 def march(w, dep, PY, g, k, N):
     """For every output pixel, the first surface its ray meets, near to far; returns where that is in the photo."""
-    found = np.zeros((HH, W), bool); D = np.zeros((HH, W), F32); prev = np.full((HH, W), -1, F32)
+    found = np.zeros(PY.shape, bool); D = np.zeros(PY.shape, F32); prev = np.full(PY.shape, -1, F32)
     for i in range(N + 1):
         d = 1 - i / N; q = 1 - g - k * d
         diff = pick(dep, w.PX * q + w.F[0], PY * q + w.F[1]) - d
@@ -89,19 +91,38 @@ def march(w, dep, PY, g, k, N):
     return PY * q + w.F[1], w.PX * q + w.F[0]
 
 
+def closing(t):
+    """How far each world has moved toward the other, in output pixels: steady from the first frame, then a collision."""
+    x = t / CUT
+    return -55 + 80 * x + 112 * x ** 5
+
+
 def camera(w, t):
     # measured from the reference: quick at first, almost still by the cut
     x = t / CUT
     p = 1 - (1 - x) ** 1.75 * (1 - .06 * x)
     g, k, N = .195 * p, .175 * p, 96
-    PY = w.PY + F32(34 * 1.215 * float(ss(15, 21.8, t)))          # the two worlds drift together as the mist clears
+    PY = w.PY + F32(closing(t) * 1.215)
     look = lambda tex, y, x: np.stack([mc(tex[..., j], [y * 2 + .5, x * 2 + .5], order=1, mode="nearest", prefilter=False) for j in range(3)], -1)
     y, x = march(w, w.dep, PY, g, k, N); a = look(w.near, y, x)
+    solid = ss(.10, .20, pick(w.solid, x.astype(F32), y.astype(F32)))[..., None]
     m = ss(.25, .6, pick(w.cliff, x.astype(F32), y.astype(F32))) * ss(0, .06, p)   # rays that land on the side of an edge
     m = gf(m.astype(F32), .7)[..., None]
     if m.max() > .01:
         y, x = march(w, w.dep_b, PY, g, k, N); a = a * (1 - m) + look(w.back, y, x) * m
-    return a
+    return a, solid
+
+
+def collide(a, solid):
+    """Lower world and its 180-degree twin on one canvas. Pale sky gives way to whatever is behind it; buildings are solid."""
+    fade = ss(0, 60, np.arange(a.shape[0], dtype=F32))[:, None, None]
+    a = a * fade + 1 - fade; solid = solid * fade
+    low, sl = np.ones((H, W, 3), F32), np.zeros((H, W, 1), F32)
+    low[HH - OVER:], sl[HH - OVER:] = a, solid
+    top, st = low[::-1, ::-1], sl[::-1, ::-1]
+    im = np.minimum(low, top)
+    im = im * (1 - st) + top * st
+    return im * (1 - sl) + low * sl
 
 
 rng = np.random.default_rng(716)
@@ -122,7 +143,8 @@ def shift(a, x):
 def mist(t):
     out = ss(14.7, 20.4, t)                                     # the worlds meet
     n = shift(NZ, t * 11); n = np.concatenate([n[::-1, ::-1], n])
-    core = 1 - ss(34, 124, DY + n * 13 * ss(15, 70, DY))
+    gap = max(0., -closing(t))                                 # the band is squeezed as the worlds approach
+    core = 1 - ss(34 + gap * .5, 124 + gap * .9, DY + n * 13 * ss(15, 70, DY))
     haze = np.exp(-(DY / 165) ** 2) * np.clip(.30 + .13 * n, 0, .7)
     a = core * (1 - .80 * out) + haze * (1 - core) * (1 - .35 * out)
     return np.clip(a, 0, 1)[..., None].astype(F32)
@@ -172,13 +194,12 @@ def frame(n):
     if t >= CUT - 1e-6:
         return end_card()
     _w = _w or World()
-    h = camera(_w, t)
+    im = collide(*camera(_w, t))
     for a, vy, vx in SNOW:
         z = np.roll(a, (int(vy * t) % HH, int(vx * t + 10 * np.sin(t * .8)) % W), (0, 1))[..., None]
-        h = h + z * (1 - h)
-    im = np.concatenate([h[::-1, ::-1], h])
+        z = np.concatenate([z[::-1, ::-1], z]); im = im + z * (1 - im)
     a = mist(t); im = im * (1 - a) + np.array([.940, .966, .945], F32) * a
-    k = float(1 - ss(14.7, 18.6, t))
+    k = float(1 - ss(14.0, 16.8, t))
     if k > 0:
         y, x = H // 2 - T.shape[0] // 2, (W - T.shape[1]) // 2
         r = im[y:y + T.shape[0], x:x + T.shape[1]]; r[:] = r * (1 - T * k) + .09 * T * k

@@ -11,9 +11,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy.ndimage import map_coordinates as mc, gaussian_filter as gf
 
-W, H, HH, FPS = 1440, 1080, 540, 30                 # 4:3, like the reference
+TALL = os.environ.get("FORMAT") == "vertical"         # FORMAT=vertical python render.py all -> full-screen 9:16
+W, H = (1080, 1920) if TALL else (1440, 1080)         # otherwise 4:3, like the reference
+HH, FPS = H // 2, 30
+ZOOMED = 1.3 if TALL else 1.0                         # the tall frame shows the city this much larger; distances follow
+SUB = "vertical/" if TALL else ""
 CUT, DUR = 21.2, 23.5
-OVER = 170                                           # rows each world is drawn past the middle, so the skylines can interlock
+OVER = 225 if TALL else 170                                           # rows each world is drawn past the middle, so the skylines can interlock
 LINE = "ONE YEAR ENDS. ANOTHER BEGINS."
 CARD, PHONE, SITE = "Happy New Year, Buffalo", "716-466-9969", "716lawncare.com"
 GREEN = (26, 92, 41)
@@ -58,8 +62,9 @@ class World:
         self.cliff = np.asarray(Image.open("cliff.png"), F32) / 255
         self.F = (1026., 172.)                                  # City Hall, just above the horizon
         u, v = np.meshgrid(np.arange(W, dtype=F32), np.arange(-OVER, HH, dtype=F32))
-        S = 1.215
-        self.PX, self.PY = (890 + (u - W / 2) * S - self.F[0]).astype(F32), (168 + (v - 62) * S - self.F[1]).astype(F32)
+        self.S = S = .88 if TALL else 1.215                     # photo pixels per output pixel
+        cx = 907 if TALL else 890                               # the two City Halls stand side by side, never tip to tip
+        self.PX, self.PY = (cx + (u - W / 2) * S - self.F[0]).astype(F32), ((v - 65.3 * ZOOMED) * S).astype(F32)
 
     @staticmethod
     def load(photo, depth, haze):
@@ -96,6 +101,8 @@ def closing(t):
     middle; the 105 * p term outruns that, so both whole cities visibly travel inward from the first frame to the cut."""
     x = t / CUT
     p = 1 - (1 - x) ** 1.75 * (1 - .06 * x)
+    if TALL:                                                    # more ground in view, so the cities travel farther
+        return 65.3 * ZOOMED - 275 + 150 * p + 190 * x + 32 * x ** 4
     return -110 + 105 * p + 110 * x + 35 * x ** 4
 
 
@@ -103,8 +110,8 @@ def camera(w, t):
     # measured from the reference: quick at first, almost still by the cut
     x = t / CUT
     p = 1 - (1 - x) ** 1.75 * (1 - .06 * x)
-    g, k, N = .205 * p, .10 * p, 96
-    PY = w.PY + F32(closing(t) * 1.215)
+    g, k, N = (.20 * p, .04 * p, 96) if TALL else (.205 * p, .10 * p, 96)
+    PY = w.PY + F32(closing(t) * w.S)
     look = lambda tex, y, x: np.stack([mc(tex[..., j], [y * 2 + .5, x * 2 + .5], order=1, mode="nearest", prefilter=False) for j in range(3)], -1)
     y, x = march(w, w.dep, PY, g, k, N); a = look(w.near, y, x)
     solid = ss(.10, .20, pick(w.solid, x.astype(F32), y.astype(F32)))[..., None]
@@ -145,9 +152,10 @@ def shift(a, x):
 def mist(t):
     out = ss(9.6, 16.5, t)                                     # the worlds meet
     n = shift(NZ, t * 11); n = np.concatenate([n[::-1, ::-1], n])
-    gap = max(0., -closing(t))                                 # the band is squeezed as the worlds approach
-    core = 1 - ss(34 + gap * .5, 124 + gap * .9, DY + n * 13 * ss(15, 70, DY))
-    haze = np.exp(-(DY / 165) ** 2) * np.clip(.30 + .13 * n, 0, .7)
+    gap = max(0., -closing(t)) / ZOOMED                                 # the band is squeezed as the worlds approach
+    dy = DY / ZOOMED
+    core = 1 - ss(34 + gap * .5, 124 + gap * .9, dy + n * 13 * ss(15, 70, dy))
+    haze = np.exp(-(dy / 165) ** 2) * np.clip(.30 + .13 * n, 0, .7)
     a = core * (1 - .80 * out) + haze * (1 - core) * (1 - .35 * out)
     return np.clip(a, 0, 1)[..., None].astype(F32)
 
@@ -170,19 +178,20 @@ def logo(width):
     return i.resize((width, round(width * i.height / i.width)), Image.LANCZOS)
 
 
-T = np.asarray(text(LINE, "Light", 52, W * .8), F32)[..., None] / 255
-LG = logo(132)
-_c = Image.new("RGBA", (W, H)); _c.paste(LG, (62, 50)); _c = np.asarray(_c, F32) / 255
+T = np.asarray(text(LINE, "Light", 56 if TALL else 52, W * (.84 if TALL else .8)), F32)[..., None] / 255
+LG = logo(190 if TALL else 132)
+# in the tall version the logo sits clear of Instagram's top bar
+_c = Image.new("RGBA", (W, H)); _c.paste(LG, (64, 250) if TALL else (62, 50)); _c = np.asarray(_c, F32) / 255
 _g = np.clip(gf(_c[..., 3], 11) * 1.4, 0, .82)[..., None]
 
 
 def end_card():
     im = Image.new("RGB", (W, H), (253, 253, 253)); d = ImageDraw.Draw(im)
-    lg = logo(470); y = 232
+    lg = logo(540 if TALL else 470); y = 590 if TALL else 232
     d.rectangle((W // 2 - 330, y - 40, W // 2 + 330, y - 38), fill=GREEN)
     im.paste(lg, ((W - lg.width) // 2 - 8, y), lg); y += lg.height + 34
     d.rectangle((W // 2 - 330, y, W // 2 + 330, y + 2), fill=GREEN)
-    for s, wt, z, dy, c in ((CARD, "Light", 40, 50, (40, 46, 42)), (PHONE, "SemiBold", 56, 132, GREEN), (SITE, "Regular", 34, 198, (70, 76, 72))):
+    for s, wt, z, dy, c in ((CARD, "Light", 46 if TALL else 40, 56 if TALL else 50, (40, 46, 42)), (PHONE, "SemiBold", 70 if TALL else 56, 152 if TALL else 132, GREEN), (SITE, "Regular", 42 if TALL else 34, 234 if TALL else 198, (70, 76, 72))):
         m = text(s, wt, z, W * .85); im.paste(c, ((W - m.width) // 2, y + dy - m.height // 2), m)
     return np.asarray(im)
 
@@ -211,7 +220,7 @@ def frame(n):
 
 
 def seg(a, b):
-    out = Path(f"chunks/{a:04d}.mp4")
+    out = Path(f"chunks/{SUB}{a:04d}.mp4")
     if out.exists():
         return out
     tmp = out.with_suffix(".part.mp4")
@@ -225,15 +234,15 @@ def seg(a, b):
 
 
 def still(t):
-    Image.fromarray(frame(round(t * FPS))).save(f"stills/{t:05.2f}.png")
+    Image.fromarray(frame(round(t * FPS))).save(f"stills/{SUB}{t:05.2f}.png")
 
 
 if __name__ == "__main__":
     ex = ProcessPoolExecutor(max(1, (os.cpu_count() or 2) - 1))
     if sys.argv[1] == "stills":
-        Path("stills").mkdir(exist_ok=True); list(ex.map(still, [float(x) for x in sys.argv[2:]] or [0, 7, 14, 17, 21.1, 22.5]))
+        Path("stills/" + SUB).mkdir(parents=True, exist_ok=True); list(ex.map(still, [float(x) for x in sys.argv[2:]] or [0, 7, 14, 17, 21.1, 22.5]))
     else:
-        Path("chunks").mkdir(exist_ok=True); n = round(DUR * FPS)
+        Path("chunks/" + SUB).mkdir(parents=True, exist_ok=True); n = round(DUR * FPS)
         fs = list(ex.map(seg, range(0, n, 30), [min(n, a + 30) for a in range(0, n, 30)]))
-        Path("chunks/list.txt").write_text("".join(f"file '{f.name}'\n" for f in fs))
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", "chunks/list.txt", "-c", "copy", "-movflags", "+faststart", "716_mirror_city_silent.mp4"], check=True)
+        Path(f"chunks/{SUB}list.txt").write_text("".join(f"file '{f.name}'\n" for f in fs))
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", f"chunks/{SUB}list.txt", "-c", "copy", "-movflags", "+faststart", f"716_mirror_city_{'vertical_' if TALL else ''}silent.mp4"], check=True)
